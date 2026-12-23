@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="32">
-<script>(function(){if(window.MPV)return;window.MPV=32;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>32)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="33">
+<script>(function(){if(window.MPV)return;window.MPV=33;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>33)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -382,9 +382,24 @@ $('startDate').onchange=()=>{let v=$('startDate').value;if(!v||!canEdit())return
 applyRole();renderBehavior();renderWeek();persist();lock();pull();
 localStorage.removeItem('mp-try');
 function showCode(code){const o=document.createElement('div');o.className='modal show';o.style.zIndex=20;o.innerHTML='<div class="dialog" style="text-align:center"><h3>🔑 Dein Familien-Code</h3><div class="code">'+code.slice(0,4)+' '+code.slice(4)+'</div><p class="note">Gib den Code am Kinderhandy ein.</p><button class="primary">Fertig</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)}
-async function update(say){const url=localStorage.getItem('mp-url')||'https://raw.githubusercontent.com/thebestl34ny-dev/MyPlaner/main/MyPlaner.html';if(!url)return;try{const h=await(await fetch(url+'?t='+Date.now(),{cache:'no-store'})).text(),v=+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!v)throw 0;if(v<=window.MPV){if(say)alert('Alles aktuell.');return}const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04122e;color:#fff;font-size:20px';o.innerHTML='<img src="icon-192.png" width="120" alt=""><p>Update im Gange …</p><progress></progress>';document.body.appendChild(o);localStorage.setItem('mp-app',h);setTimeout(()=>location.reload(),1500)}catch(e){if(say)alert('Update-Adresse nicht erreichbar oder falsche Datei.')}}
+const UURL=()=>localStorage.getItem('mp-url')||'https://raw.githubusercontent.com/thebestl34ny-dev/MyPlaner/main/MyPlaner.html';
+let upBusy=false,upNo=0;
+function topCard(html){document.getElementById('upCard')?.remove();const c=document.createElement('div');c.id='upCard';c.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:98;max-width:460px;margin:auto;padding:14px;border-radius:18px;background:#04122e;color:#fff;box-shadow:0 10px 30px #0007;border:2px solid #25a0ff;text-align:center;transform:translateY(-140%);transition:transform .45s ease';c.innerHTML=html;document.body.appendChild(c);c.getBoundingClientRect();c.style.transform='translateY(0)';c.close=()=>{c.style.transform='translateY(-140%)';setTimeout(()=>c.remove(),500)};return c}
+const upBtn='border:0;border-radius:12px;padding:11px 0;flex:1;font-weight:700;font-size:16px;';
+function swapApp(h,v){const last=setTimeout(()=>{},0);for(let i=0;i<=last;i++){clearTimeout(i);clearInterval(i)}
+document.open();document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;overflow:hidden;background:#04122e"><iframe style="border:0;width:100vw;height:100vh;display:block"></iframe>');document.close();
+const f=document.querySelector('iframe');window.__perm=x=>f.contentWindow.__perm&&f.contentWindow.__perm(x);f.srcdoc=h.replace('<script>','<script>window.MPV='+v+'<\/script><script>')}
+function install(h,v){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04122e;color:#fff;font-size:20px';o.innerHTML='<img src="icon-192.png" width="120" alt=""><p>Update im Gange …</p><progress></progress>';document.body.appendChild(o);
+try{localStorage.setItem('mp-app',h)}catch(e){o.remove();alert('Nicht genug Speicher für das Update.');return}
+setTimeout(()=>{location.reload();setTimeout(()=>swapApp(h,v),2500)},1200)}
+async function update(say){if(upBusy)return;upBusy=true;try{const r=await fetch(UURL()+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const h=await r.text(),v=+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!v)throw 0;
+if(v<=window.MPV){if(say)alert('Alles aktuell.')}else if(say||v!==upNo){if(!document.querySelector('#upCard button')){const c=topCard('<b>🔄 Neues Update verfügbar</b><div style="margin:6px 0 10px">Jetzt installieren?</div><div style="display:flex;gap:10px"><button style="'+upBtn+'background:#25a0ff;color:#fff">Ja</button><button style="'+upBtn+'background:#c3cbe0;color:#04122e">Nein</button></div>');const[j,n]=c.querySelectorAll('button');j.onclick=()=>{c.remove();install(h,v)};n.onclick=()=>{upNo=v;c.close()}}}}
+catch(e){if(say)alert('Update-Adresse nicht erreichbar oder falsche Datei.')}finally{upBusy=false}}
+setInterval(()=>{if(!document.hidden)update()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+if(localStorage.getItem('mp-app')&&localStorage.getItem('mp-seen')!==String(window.MPV)){const c=topCard('<b>✅ Update installiert!</b><div>Version '+window.MPV+'</div>');c.onclick=c.close;setTimeout(c.close,4000)}
+localStorage.setItem('mp-seen',String(window.MPV));
 const ub=document.createElement('button');ub.className='secondary';ub.textContent='🔄 Update-Adresse';ub.onclick=()=>{if(!canEdit())return;ask('Update-Adresse (https://…)','text',u=>{if(!u.startsWith('https://')){alert('Die Adresse muss mit https:// beginnen.');return}localStorage.setItem('mp-url',u);update(true)});$('askInput').value=localStorage.getItem('mp-url')||''};$('setBox').appendChild(ub);update();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
-<div onclick="this.remove()" style="position:fixed;left:16px;right:16px;bottom:24px;z-index:98;padding:14px;border-radius:14px;background:#16a34a;color:#fff;text-align:center;font-weight:700">✅ Update hat geklappt! (Version 32)<br><small>Antippen zum Schließen</small></div>
 </body></html>
