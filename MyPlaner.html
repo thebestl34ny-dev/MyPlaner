@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="65">
-<script>(function(){if(window.MPV)return;window.MPV=65;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>65)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="67">
+<script>(function(){if(window.MPV)return;window.MPV=67;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>67)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -475,7 +475,7 @@ function renderFam(){renderPet();if(sec.hidden)return;earn();sec.innerHTML='';co
  const got=Object.keys(F()).filter(k=>k.startsWith('e:')).length,fed=G('fed',0),food=Math.max(0,got-fed),name=G('pet','');
  let c;c=card('📊 Diese Woche');const wkDays=[...Array(7)].map((_,i)=>{const d=parseDate(wk);d.setDate(d.getDate()+i);return dateKey(d)});
  const n=m=>wkDays.filter(k=>data.behavior.marks[k]===m).length,w=data.wt||[];
- E(c,'p',`✓ ${n('✓')} Haken · ✕ ${n('✕')} Kreuze · Wochenaufgaben ${w.filter(t=>t.done===wk).length} von ${w.length}`);
+ E(c,'p',`Im 28-Tage-Plan: ${Object.values(data.behavior.marks).filter(x=>x==='✓').length} Haken`);E(c,'p',`Nur diese Woche: ✓ ${n('✓')} Haken · ✕ ${n('✕')} Kreuze · Wochenaufgaben ${w.filter(t=>t.done===wk).length} von ${w.length}`);
  E(c,'p','Stimmung: '+wkDays.map((k,i)=>days[i]+' '+G('mood:'+k,'–')).join('  '));
  c=card('😊 Wie geht es dir heute?');['😄','🙂','😐','😢','😠'].forEach(m=>{const b=E(c,'button',m,()=>famSet('mood:'+dateKey(now),m));if(G('mood:'+dateKey(now))===m)b.style.background='#ffe58a'});
  c=card('⏱️ Timer');const out=E(c,'p',timerEnd?timerText+': '+clock():'');out.id='tOut';out.style.fontSize='28px';
@@ -486,16 +486,24 @@ function renderFam(){renderPet();if(sec.hidden)return;earn();sec.innerHTML='';co
  E(c,'button','➕ Datum',()=>asks('Name und Datum, z. B. Ferien 29.3',v=>{const m=v.match(/^(.+?)\s+(\d{1,2})\.(\d{1,2})\.?$/);if(!m||m[2]>31||m[3]>12){alert('Bitte so schreiben: Ferien 29.3');return}famSet('cds',[...list,{n:m[1],d:+m[2],m:+m[3]}])}));
  ttCard();[['🍝 Essensplan','meal']].forEach(([title,key])=>{c=card(title);days.forEach((d,i)=>{const r=E(c,'div',d+': '+G(key+i,'–'));r.className='task';E(r,'button','✏️',()=>{asks(title+' '+d+' (– zum Leeren)',v=>famSet(key+i,v));$('askInput').value=G(key+i,'')})})});
  c=card('📍 Bescheid sagen');E(c,'button','📍 Ich bin gut angekommen',()=>{if(!cl()?.paired){alert('Erst verbinden.');return}post_({text:'📍 Ich bin gut angekommen!',did:devId()});alert('Gesendet!')})}
-const SUB=['De','Geo','MBI','Ma','Sp','Fm','Ges','Hw/Tw/Ta','Eng','Mu','MNT','Ku','Eth/Reg'];
+const SUB=['De','Geo','MBI','Ma','Sp','Fm','Ges','Hw/Tw/Ta','Eng','Mu','MNT','Ku','Eth/Reg','Eth'];
 const ttDay=i=>{const v=G('tt'+i,[]);return Array.isArray(v)?v.map(x=>SUB.find(f=>f.toLowerCase()===String(x).toLowerCase())||x):[]};
-function ttCard(){const c=card('🎒 Stundenplan');E(c,'p','Tag antippen, um Fächer auszuwählen.');days.forEach((d,i)=>{const l=ttDay(i),r=E(c,'div','');r.className='task';r.style.cssText='cursor:pointer;display:block;white-space:pre-line';r.textContent=d+':\n'+(l.some(x=>x)?l.map((x,n)=>(n+1)+'. Stunde: '+(x||'–')).join('\n'):'noch leer');r.onclick=()=>ttEdit(i)})}
+function ttCard(){const c=card('🎒 Stundenplan'),t=E(c,'table','');t.style.cssText='width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:3px;font-size:12px;text-align:center';
+ const css=E(c,'style','table.tt td{min-width:0!important;padding:5px 1px!important;border:0!important}');t.className='tt';const head=E(t,'tr','');E(head,'td','').style.width='18px';days.slice(0,5).forEach((d,i)=>{const h=E(head,'td',d);h.style.cssText='background:var(--blue);color:#fff;border-radius:8px;padding:5px 0;font-weight:700;cursor:pointer';h.onclick=()=>ttEdit(i)});
+ for(let n=0;n<7;n++){const r=E(t,'tr','');E(r,'td',n+1).style.opacity='.6';for(let i=0;i<5;i++){const f=ttDay(i)[n]||'',x=E(r,'td',f||'·');x.style.cssText='border-radius:8px;cursor:pointer;font-weight:700;overflow-wrap:anywhere;color:#222;background:'+(f?`hsl(${SUB.indexOf(f)*26},80%,85%)`:'#eef0f5');x.onclick=()=>ttEdit(i)}}}
 function ttEdit(i){const m=E(document.body,'div','');m.className='modal show';const box=E(m,'div','');box.className='dialog';E(box,'h3','Stundenplan '+days[i]);const old=ttDay(i);
  const sel=[...Array(7)].map((_,n)=>{const r=E(box,'label',(n+1)+'. Stunde ');r.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:8px 0';const x=E(r,'select','');x.style.cssText='font-size:16px;padding:8px;min-width:130px';['',...SUB].forEach(f=>{const o=E(x,'option',f||'–');o.value=f});x.value=old[n]||'';return x});
  E(box,'button','Speichern',()=>{const l=sel.map(x=>x.value);while(l.length&&!l[l.length-1])l.pop();m.remove();famSet('tt'+i,l)},'primary');E(box,'button','Abbrechen',()=>m.remove())}
 const P_=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,C_=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,line='fill="none" stroke="#333" stroke-width="4"';
+function wearBody(col,edge,deco){const d='M48 136Q100 158 152 136Q153 140 152 143C147 190 53 190 48 143Z';return `<path d="M50 134Q24 142 27 167Q40 176 52 162ZM150 134Q176 142 173 167Q160 176 148 162Z" fill="${col==='#fff'?'#e8294f':col}" stroke="${edge}" stroke-width="3"/><clipPath id="wb${col.slice(1)}"><path d="${d}"/></clipPath><path d="${d}" fill="${col}"/><g clip-path="url(#wb${col.slice(1)})">${deco}</g><path d="${d}" fill="none" stroke="${edge}" stroke-width="3"/>`}
 const SHOP={cap:['🧢 Kappe',100,'hat',P_('M62 68Q100 25 138 68Z','#e53950')+P_('M130 62h32v9h-34z','#b8243a')],party:['🥳 Partyhut',150,'hat',P_('M75 66L100 12L125 66Z','#ff4fa3')+C_(100,12,8,'#ffd23f')],crown:['👑 Krone',600,'hat',P_('M68 66V30l17 18 15-27 15 27 17-18v36z','#ffc61a','stroke="#c98f00" stroke-width="3"')],
  sun:['🕶️ Sonnenbrille',150,'glasses','<rect x="64" y="86" width="31" height="20" rx="8" fill="#222"/><rect x="105" y="86" width="31" height="20" rx="8" fill="#222"/>'+P_('M95 93h10','none',line)],nerd:['👓 Brille',100,'glasses',`<circle cx="81" cy="96" r="17" ${line}/><circle cx="119" cy="96" r="17" ${line}/>`+P_('M98 96h4','none',line)],
- shirt:['👕 T-Shirt',200,'clothes',P_('M58 138Q100 155 142 138L150 170Q100 195 50 170Z','#2f80ed')+C_(100,164,8,'#fff')],scarf:['🧣 Schal',120,'clothes',P_('M55 132Q100 158 145 132v14Q100 172 55 146z','#ff7a1a')+P_('M118 152l8 34h18l-8-38z','#e5630a')],
+ shirt:['👕 T-Shirt',200,'clothes',wearBody('#2f80ed','#1b5fc0',P_('M84 134Q100 150 116 134','none','stroke="#fff" stroke-width="5"')+P_('M100 154l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1z','#ffd23f'))],
+ hoodie:['🧥 Hoodie',350,'clothes',wearBody('#7b4dff','#5a2fd0',P_('M70 132Q100 165 130 132','none','stroke="#5a2fd0" stroke-width="11" stroke-linecap="round"')+P_('M91 148v20M109 148v20','none','stroke="#fff" stroke-width="3" stroke-linecap="round"')+P_('M76 172h48l8 16H68z','#5a2fd0'))],
+ jersey:['⚽ Trikot',300,'clothes',wearBody('#fff','#d61f45',[62,86,110,134].map(x=>`<rect x="${x}" y="130" width="11" height="65" fill="#e8294f"/>`).join('')+C_(100,164,15,'#fff')+'<text x="100" y="171" font-size="20" font-weight="800" text-anchor="middle" fill="#222">10</text>')],
+ dress:['👗 Kleid',350,'clothes',P_('M66 134Q100 150 134 134L170 186Q100 204 30 186Z','#ff5fa2')+P_('M32 183Q100 202 168 183','none','stroke="#fff" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"')+P_('M62 147Q100 163 138 147','none','stroke="#ffd23f" stroke-width="7"')],
+ hero:['🦸 Superheld',500,'clothes',P_('M58 132L18 188q18-8 26 3 8-10 20-2zM142 132l40 56q-18-8-26 3-8-10-20-2z','#e0243f')+wearBody('#1f5fd6','#123f99',P_('M80 150h40L100 182z','#ffd23f')+P_('M100 152l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z','#e0243f'))],
+ scarf:['🧣 Schal',120,'clothes',P_('M52 130Q100 156 148 130L150 146Q100 172 50 146Z','#ff7a1a')+P_('M116 152l22-6 8 40-22 4z','#ff7a1a')+P_('M66 141l6 14M90 149l2 15M122 166l22-4M125 178l22-4','none','stroke="#fff" stroke-width="4"')],
  guitar:['🎸 Gitarre',400,'item','<g transform="rotate(35 135 150)"><rect x="131" y="80" width="9" height="62" fill="#6b3f17"/>'+C_(135,148,17,'#d98324')+C_(135,172,24,'#d98324')+C_(135,162,8,'#3d2208')+'</g>'],ball:['⚽ Ball',80,'item',C_(155,175,18,'#fff')+C_(155,175,7,'#222')],
  beach:['🏖️ Strand',250,'bg','<rect width="200" height="200" fill="#8fd8ff"/>'+P_('M0 140q50-18 100 0t100 0v60H0z','#1f9ed1')+P_('M0 170h200v30H0z','#ffe09a')+C_(165,35,20,'#ffd23f')],space:['🚀 Weltraum',350,'bg','<rect width="200" height="200" fill="#171447"/>'+[[20,30],[60,15],[170,60],[30,100],[180,130],[140,20]].map(p=>C_(...p,3,'#fff')).join('')+C_(35,55,18,'#c77dff')],room:['🛋️ Zimmer',200,'bg','<rect width="200" height="200" fill="#ffd9c7"/><rect y="155" width="200" height="45" fill="#b77b4f"/><rect x="15" y="30" width="45" height="45" fill="#9fe0ff" stroke="#fff" stroke-width="6"/>']};
 const stars=()=>Object.entries(F()).reduce((n,[k,e])=>n+(k.startsWith('s:')||k.startsWith('x:')?e.v:k.startsWith('own:')?-SHOP[k.slice(4)][1]:0),0);
@@ -509,6 +517,7 @@ function petSvg(stage,w){const item=slot=>SHOP[w[slot]]?.[3]||'';const col=['#7e
   h+=P_('M100 55C45 55 45 115 48 140C52 192 148 192 152 140C155 115 155 55 100 55Z',col)+'<ellipse cx="100" cy="155" rx="30" ry="24" fill="#fff" opacity=".55"/>';
   [81,119].forEach(x=>h+=C_(x,96,13,'#fff')+C_(x,98,9,'#25233d')+C_(x+3,94,3.5,'#fff'));h+=C_(66,117,8,'#ff6f91')+C_(134,117,8,'#ff6f91')+P_('M88 116q12 14 24 0','none',line+' stroke-linecap="round"')+'<ellipse cx="75" cy="182" rx="17" ry="9" fill="'+col+'"/><ellipse cx="125" cy="182" rx="17" ry="9" fill="'+col+'"/>';
   h+=item('clothes')+item('glasses')+item('hat')+item('item')}
+ if(stage>=0){const k=[.6,.74,.88,1][stage],cut=h.indexOf('<ellipse cx="100" cy="182"');h=h.slice(0,cut)+`<g transform="translate(${100*(1-k)} ${185*(1-k)}) scale(${k})">`+h.slice(cut)+'</g>';if(stage>1)h+=[[30,60],[172,80],[40,130]].slice(0,stage).map(([x,y])=>P_(`M${x} ${y-10}l3 7 7 3-7 3-3 7-3-7-7-3 7-3z`,'#ffd23f')).join('')}
  return `<svg viewBox="0 0 200 200" style="width:100%;max-width:340px;display:block;margin:auto;border-radius:22px">${h}</svg>`}
 function renderPet(){if(pSec.hidden)return;earn();starScan();pSec.innerHTML='';const got=Object.keys(F()).filter(k=>k.startsWith('e:')).length,fed=G('fed',0),food=Math.max(0,got-fed),name=G('pet',''),wear=G('wear',{}),stage=got<5?-1:fed<10?0:fed<25?1:fed<50?2:3;
  const c=E(pSec,'div');c.className='card';E(c,'h2',(name||'Dein Haustier')+' · ⭐ '+stars());E(c,'div').innerHTML=petSvg(stage,wear);
@@ -519,6 +528,10 @@ function renderPet(){if(pSec.hidden)return;earn();starScan();pSec.innerHTML='';c
 const behStar=renderBehavior;renderBehavior=function(){starScan();behStar();renderPet()};
 const crossStar=$('setCross').onclick;$('setCross').onclick=()=>{const k=activeDay;starScan();famSet('x:'+k,-20);crossStar()};
 const clearStar=$('clearDay').onclick;$('clearDay').onclick=()=>{if(F()['s:'+activeDay])famSet('s:'+activeDay,0);clearStar()};
+const badge=document.createElement('div');badge.style.cssText='display:inline-block;margin:4px 0 8px;padding:6px 12px;border-radius:999px;background:#fff;color:#222;font-weight:800;box-shadow:0 2px 8px #0002';
+const title=[...document.querySelectorAll('h1,h2,header *')].find(e=>/MyPlaner/.test(e.textContent));title?title.after(badge):document.querySelector('main').prepend(badge);
+function renderBadge(){starScan();const got=Object.keys(F()).filter(k=>k.startsWith('e:')).length,fed=G('fed',0);badge.textContent='⭐ '+stars()+' · 🐾 '+(got<5?'Ei':'Level '+(fed<10?1:fed<25?2:fed<50?3:4))}
+setInterval(()=>{earn();renderBadge()},2000);
 setInterval(()=>{if(!timerEnd)return;const o=$('tOut');if(o)o.textContent=timerText+': '+clock();if(Date.now()>=timerEnd){timerEnd=0;sound('win');alert('⏱️ Fertig: '+timerText);renderFam()}},1000);
 const reactBefore=renderMessages;renderMessages=function(){reactBefore();const c=cl();if(!c?.paired)return;const list=[...c.msgs].reverse();[...$('messages').querySelectorAll('.msg')].forEach((el,i)=>{const m=list[i];if(!m||m.from===data.accounts[data.current].name)return;['❤️','👍','😂'].forEach(r=>E(el,'button',r,()=>post_({text:r+' zu: „'+String(m.text||'Foto').slice(0,30)+'“',did:devId()})))})};
 applyRole();renderBehavior();renderWeek();persist();lock();pull();
