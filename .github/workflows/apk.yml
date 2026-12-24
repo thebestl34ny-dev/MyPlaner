@@ -9,7 +9,11 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.9'}
-      - run: unzip -o android.zip -d build-app && cd build-app && gradle :app:assembleRelease
+      - run: |
+          unzip -o android.zip -d build-app
+          cd build-app
+          sed -i "s#mavenCentral()#maven{url='https://maven-central.storage-download.googleapis.com/maven2/'};mavenCentral()#g" settings.gradle
+          gradle :app:assembleRelease
         env:
           KEY_PASS: ${{ secrets.KEY_PASS }}
       - uses: actions/upload-artifact@v4
