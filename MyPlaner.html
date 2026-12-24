@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="68">
-<script>(function(){if(window.MPV)return;window.MPV=68;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>68)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="69">
+<script>(function(){if(window.MPV)return;window.MPV=69;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>69)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -208,7 +208,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked&&
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['behavior','media','walk','dates','archive'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.tab);if(b.dataset.tab==='media')renderWeek();if(b.dataset.tab==='archive')renderArchives()});
 let askDone=null;
-function ask(title,input,done){$('askTitle').textContent=title;$('askInput').hidden=!input;$('askInput').type=input==='pin'?'password':'text';$('askInput').value='';askDone=done;$('ask').classList.add('show')}
+function ask(title,input,done){$('askTitle').textContent=title;$('askInput').hidden=!input;$('askInput').type=input==='pin'?'password':'text';$('askInput').value='';$('askInput').inputMode='';askDone=done;$('ask').classList.add('show')}
 $('askOk').onclick=()=>{let v=$('askInput').value.trim();if(!$('askInput').hidden&&!v)return;$('ask').classList.remove('show');askDone(v)};
 $('askNo').onclick=()=>$('ask').classList.remove('show');
 let audio;
@@ -419,9 +419,23 @@ syncPlan=async function(c){if(!isParent())return childSync(c);const p='/families
   if(canon(o)!==canon(local())){SYNC.forEach(k=>o[k]?data[k]=o[k]:delete data[k]);data.behavior=data.behavior||{start:dateKey(today()),marks:{}};data.weeks=data.weeks||{};renderTasks();renderBehavior();renderRules();renderWalks();renderWeek();renderDates()}}
  const s=JSON.stringify(o);if(!r||canon(o)!==canon(JSON.parse(r)))await api(c,p,'PATCH',{fields:{json:S(s)}});c.fresh=false;c.got=c.sent=s;persistBefore()};
 const linkBtn=document.createElement('button');linkBtn.className='secondary';linkBtn.textContent='💻 PC / 2. Elternteil verbinden';$('setBox').appendChild(linkBtn);
-linkBtn.onclick=()=>{if(!isParent()){alert('Das geht nur im Eltern-Konto.');return}if(!canEdit())return;const c=cl();
- if(c.paired&&c.rt){const key=btoa(JSON.stringify({c:c.code,r:c.rt,u:c.uid}));ask('Schlüssel kopieren und am PC einfügen. Geheim halten!','text',()=>{});$('askInput').value=key;$('askInput').select();navigator.clipboard?.writeText(key).catch(()=>{})}
- else ask('Schlüssel vom Eltern-Handy einfügen','text',v=>{try{const k=JSON.parse(atob(v.trim()));if(!k.c||!k.r||!k.u)throw 0;Object.assign(c,{code:k.c,rt:k.r,uid:k.u,paired:true,fresh:true,msgs:[],last:'',got:'',sent:''});persist();renderMessages();alert('Verbunden!');pull()}catch(e){alert('Der Schlüssel ist nicht richtig. Bitte komplett kopieren.')}})};
+async function pairKeys(code){const e=new TextEncoder(),base=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']),bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('myplaner-pair'),iterations:200000},base,512));
+ return{id:[...bits.slice(0,32)].map(n=>n.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',bits.slice(32),'AES-GCM',false,['encrypt','decrypt'])}}
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+async function offerPair(c){const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e8).padStart(8,'0'),k=await pairKeys(code),iv=crypto.getRandomValues(new Uint8Array(12));
+ await token(c);const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},k.key,new TextEncoder().encode(JSON.stringify({c:c.code,r:c.rt,u:c.uid})));
+ await api(c,'/pair?documentId='+k.id,'POST',{fields:{uid:S(c.uid),iv:S(b64(iv)),data:S(b64(enc)),exp:{timestampValue:new Date(Date.now()+6e5).toISOString()}}});
+ const o=document.createElement('div');o.className='modal show';o.style.zIndex=20;o.innerHTML='<div class="dialog" style="text-align:center"><h3>💻 Verbindungs-Code</h3><div class="code">'+code.slice(0,4)+' '+code.slice(4)+'</div><p class="note">Am PC oder 2. Eltern-Handy eingeben. Gilt 10 Minuten und nur einmal. Nicht dem Kind zeigen!</p><button class="primary">Fertig</button></div>';
+ const end=setTimeout(()=>{o.remove();api(c,'/pair/'+k.id,'DELETE').catch(()=>{})},6e5);
+ o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)}
+async function takePair(c,code){const k=await pairKeys(code),me={};await token(me);let f;
+ try{f=(await api(me,'/pair/'+k.id,'GET')).fields}catch(e){if(/not found|permission/i.test(e.message))throw Error('Code falsch oder abgelaufen ('+e.message+')');throw e}
+ const x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(f.iv.stringValue)},k.key,unb64(f.data.stringValue))));
+ await api(me,'/pair/'+k.id,'DELETE').catch(()=>{});
+ Object.assign(c,{code:x.c,rt:x.r,uid:x.u,paired:true,fresh:true,msgs:[],last:'',got:'',sent:''});persist();renderMessages();alert('Verbunden!');pull()}
+linkBtn.onclick=async()=>{if(!isParent()){alert('Das geht nur im Eltern-Konto.');return}if(!canEdit())return;const c=cl();
+ if(c.paired&&c.rt){try{await offerPair(c)}catch(e){fail(e)}}
+ else{ask('8 Zahlen vom Eltern-Handy eingeben','text',async v=>{const code=v.replace(/\D/g,'');if(code.length!==8){alert('Der Code hat genau 8 Zahlen.');return}try{await takePair(c,code)}catch(e){fail(e)}});$('askInput').inputMode='numeric'}};
 if(/Windows/.test(navigator.userAgent)&&'Notification'in window&&Notification.permission==='default')addEventListener('click',()=>Notification.requestPermission(),{once:true});
 function devId(){let i=localStorage.getItem('mp-dev');if(!i){i=Math.random().toString(36).slice(2,10);localStorage.setItem('mp-dev',i)}return i}
 function devName(){const u=navigator.userAgent;if(/Windows/.test(u))return 'Windows-PC';const m=u.match(/Android [^;)]*; ([^;)]+?)(?: Build|;|\))/);return m&&m[1]!=='K'?'Handy '+m[1]:'Handy'}
