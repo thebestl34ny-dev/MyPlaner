@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="63">
-<script>(function(){if(window.MPV)return;window.MPV=63;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>63)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="65">
+<script>(function(){if(window.MPV)return;window.MPV=65;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>65)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -401,7 +401,7 @@ setInterval(pull,5000);const persistBefore=persist;let soon;persist=function(){p
 function nag(t){window.AndroidApp&&AndroidApp.remind(t.id,Date.now()+3600000,'✅ Aufgabe noch nicht erledigt: '+t.text)}
 function unnag(t){window.AndroidApp&&t.id&&AndroidApp.unremind(t.id)}
 (data.tasks||[]).forEach(t=>t.id||(t.id=Math.floor(Math.random()*1e9)));
-async function post_(o){let c=cl();if(!c?.paired)return;try{let fields={uid:S(c.uid),from:S(data.accounts[data.current].name),role:S(data.current),text:S('')};for(let k in o)fields[k]=S(o[k]);await api(c,':commit','POST',{writes:[{update:{name:`${FB_DB}/families/${c.code}/msgs/${Date.now()}-${Math.random().toString(36).slice(2,8)}`,fields},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]});pull()}catch(e){fail(e)}}
+async function post_(o){let c=cl();if(!c?.paired)return;try{let fields={uid:S(c.uid),from:S(data.accounts[data.current].name),role:S(data.current),text:S(''),pic:S(data.accounts[data.current].pic||'')};for(let k in o)fields[k]=S(o[k]);await api(c,':commit','POST',{writes:[{update:{name:`${FB_DB}/families/${c.code}/msgs/${Date.now()}-${Math.random().toString(36).slice(2,8)}`,fields},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]});pull()}catch(e){fail(e)}}
 const chatBefore=renderMessages;renderMessages=function(){let root=$('messages'),end=root.scrollHeight-root.scrollTop-root.clientHeight<40;chatBefore();let c=cl();if(!c?.paired)return;let list=[...c.msgs].reverse();[...root.querySelectorAll('.msg')].forEach((el,i)=>{let m=list[i];if(!isParent()&&m.role!=='child')return;let b=document.createElement('button');b.className='secondary';b.style.cssText='display:block;margin:6px 0 0 auto';b.textContent='🗑️';b.onclick=()=>ask('Für beide löschen?',false,async()=>{c.msgs.splice(c.msgs.indexOf(m),1);persist();renderMessages();if(m.id){await post_({del:m.id});api(c,'/families/'+c.code+'/msgs/'+m.id,'DELETE').catch(()=>{})}});el.appendChild(b)});if(end)root.scrollTop=root.scrollHeight};
 $('startBtn').onclick=()=>{if(!canEdit())return;let i=$('startDate');i.hidden=!i.hidden;i.value=data.behavior.start};
 $('startDate').onchange=()=>{let v=$('startDate').value;if(!v||!canEdit())return;data.behavior.start=v;persist();renderBehavior();$('startDate').hidden=true};
@@ -486,8 +486,8 @@ function renderFam(){renderPet();if(sec.hidden)return;earn();sec.innerHTML='';co
  E(c,'button','➕ Datum',()=>asks('Name und Datum, z. B. Ferien 29.3',v=>{const m=v.match(/^(.+?)\s+(\d{1,2})\.(\d{1,2})\.?$/);if(!m||m[2]>31||m[3]>12){alert('Bitte so schreiben: Ferien 29.3');return}famSet('cds',[...list,{n:m[1],d:+m[2],m:+m[3]}])}));
  ttCard();[['🍝 Essensplan','meal']].forEach(([title,key])=>{c=card(title);days.forEach((d,i)=>{const r=E(c,'div',d+': '+G(key+i,'–'));r.className='task';E(r,'button','✏️',()=>{asks(title+' '+d+' (– zum Leeren)',v=>famSet(key+i,v));$('askInput').value=G(key+i,'')})})});
  c=card('📍 Bescheid sagen');E(c,'button','📍 Ich bin gut angekommen',()=>{if(!cl()?.paired){alert('Erst verbinden.');return}post_({text:'📍 Ich bin gut angekommen!',did:devId()});alert('Gesendet!')})}
-const SUB=['de','geo','mbi','ma','sp','fm','ges','hw/tw/ta','eng','mu','mnt','ku','eth/reg'];
-const ttDay=i=>{const v=G('tt'+i,[]);return Array.isArray(v)?v:[]};
+const SUB=['De','Geo','MBI','Ma','Sp','Fm','Ges','Hw/Tw/Ta','Eng','Mu','MNT','Ku','Eth/Reg'];
+const ttDay=i=>{const v=G('tt'+i,[]);return Array.isArray(v)?v.map(x=>SUB.find(f=>f.toLowerCase()===String(x).toLowerCase())||x):[]};
 function ttCard(){const c=card('🎒 Stundenplan');E(c,'p','Tag antippen, um Fächer auszuwählen.');days.forEach((d,i)=>{const l=ttDay(i),r=E(c,'div','');r.className='task';r.style.cssText='cursor:pointer;display:block;white-space:pre-line';r.textContent=d+':\n'+(l.some(x=>x)?l.map((x,n)=>(n+1)+'. Stunde: '+(x||'–')).join('\n'):'noch leer');r.onclick=()=>ttEdit(i)})}
 function ttEdit(i){const m=E(document.body,'div','');m.className='modal show';const box=E(m,'div','');box.className='dialog';E(box,'h3','Stundenplan '+days[i]);const old=ttDay(i);
  const sel=[...Array(7)].map((_,n)=>{const r=E(box,'label',(n+1)+'. Stunde ');r.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:8px 0';const x=E(r,'select','');x.style.cssText='font-size:16px;padding:8px;min-width:130px';['',...SUB].forEach(f=>{const o=E(x,'option',f||'–');o.value=f});x.value=old[n]||'';return x});
