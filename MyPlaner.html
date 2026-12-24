@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="54">
-<script>(function(){if(window.MPV)return;window.MPV=54;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>54)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="55">
+<script>(function(){if(window.MPV)return;window.MPV=55;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>55)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -382,14 +382,14 @@ async function syncPlan(c){const p='/families/'+c.code+'/state/plan';
  let s;try{s=(await api(c,p,'GET')).fields.json.stringValue}catch(e){if(/not found/i.test(e.message))return;throw e}
  if(s===c.got)return;let o=JSON.parse(s),had=data.tasks||[];if(o.tasks){o.tasks.forEach(t=>{let h=had.find(x=>x.id===t.id);if(h?.done)t.done=true;if(!h&&!t.done){window.AndroidApp?.notified?.('task'+t.id)||notify('Neue Aufgabe: '+t.text);nag(t)}});had.forEach(h=>{if(!o.tasks.some(t=>t.id===h.id))unnag(h)});o.tasks.forEach(t=>t.done&&unnag(t))}if(o.dates){const old=data.dates||[];old.forEach(h=>{if(!o.dates.some(t=>t.id===h.id)){window.AndroidApp?.unremind?.(h.id);window.AndroidApp?.unremind?.(-h.id)}});o.dates.forEach(t=>{if(!old.some(h=>h.id===t.id)&&when(t)>Date.now())notify(`Neuer Termin: ${t.title} um ${t.time} Uhr`);if(when(t)>Date.now())remind(t)})}SYNC.forEach(k=>o[k]?data[k]=o[k]:k==='rules'||k==='walks'?delete data[k]:0);c.got=s;persist();renderTasks();renderBehavior();renderRules();renderWalks();renderWeek();renderDates()}
 let busy=false;
-async function pull(){let c=cl();if(busy||document.hidden||!c?.code)return;busy=true;try{
+async function pull(){let c=cl();if(busy||(document.hidden&&!/Windows/.test(navigator.userAgent))||!c?.code)return;busy=true;try{
  if(!c.paired){let f=await api(c,'/families/'+c.code,'GET');if(!f.fields.child)return;c.paired=true;persist();renderMessages();sound('win')}
  await sendProfile(c);
  await syncPlan(c);
  let q={from:[{collectionId:'msgs'}],orderBy:[{field:{fieldPath:'at'},direction:c.last?'ASCENDING':'DESCENDING'}],limit:20};
  if(c.last)q.where={fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{timestampValue:c.last}}};
  let res=(await api(c,'/families/'+c.code+':runQuery','POST',{structuredQuery:q})).filter(x=>x.document);if(!c.last)res.reverse();if(!res.length)return;
- res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','aud','pic','del','done','prof'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if(f.uid.stringValue!==c.uid&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}});
+ res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','aud','pic','del','done','prof'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if((f.uid.stringValue!==c.uid||m.from!==data.accounts?.[data.current]?.name)&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}});
  c.msgs=c.msgs.slice(-100);try{persist()}catch(e){c.msgs.forEach(m=>{m.img='';m.pic=''});persist()}renderMessages()
  }catch(e){console.log(e)}finally{busy=false}}
 send=async function(text,img){let c=cl(),me=data.accounts[data.current];if(!c?.paired)return;let fields={uid:S(c.uid),from:S(me.name),role:S(data.current),text:S(text||''),img:S(img||''),pic:S(me.pic||'')};
@@ -405,6 +405,24 @@ async function post_(o){let c=cl();if(!c?.paired)return;try{let fields={uid:S(c.
 const chatBefore=renderMessages;renderMessages=function(){let root=$('messages'),end=root.scrollHeight-root.scrollTop-root.clientHeight<40;chatBefore();let c=cl();if(!c?.paired)return;let list=[...c.msgs].reverse();[...root.querySelectorAll('.msg')].forEach((el,i)=>{let m=list[i];if(!isParent()&&m.role!=='child')return;let b=document.createElement('button');b.className='secondary';b.style.cssText='display:block;margin:6px 0 0 auto';b.textContent='🗑️';b.onclick=()=>ask('Für beide löschen?',false,async()=>{c.msgs.splice(c.msgs.indexOf(m),1);persist();renderMessages();if(m.id){await post_({del:m.id});api(c,'/families/'+c.code+'/msgs/'+m.id,'DELETE').catch(()=>{})}});el.appendChild(b)});if(end)root.scrollTop=root.scrollHeight};
 $('startBtn').onclick=()=>{if(!canEdit())return;let i=$('startDate');i.hidden=!i.hidden;i.value=data.behavior.start};
 $('startDate').onchange=()=>{let v=$('startDate').value;if(!v||!canEdit())return;data.behavior.start=v;persist();renderBehavior();$('startDate').hidden=true};
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,i)=>(o[i]=x[i],o),{}):x);
+function merge3(b,l,r){if(canon(l)===canon(r)||canon(r)===canon(b))return l;if(canon(l)===canon(b))return r;
+ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),ids=v=>Array.isArray(v)&&v.every(x=>x&&x.id!==undefined);
+ if(ids(l)&&ids(r)){const map=a=>Object.fromEntries((ids(a)?a:[]).map(x=>[x.id,x])),o=merge3(map(b),map(l),map(r));return [...new Set([...l,...r].map(x=>String(x.id)))].filter(i=>o[i]).map(i=>o[i])}
+ if(obj(l)&&obj(r)){const o={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=merge3(b?.[k],l[k],r[k]);if(v!==undefined)o[k]=v}return o}
+ return l}
+const childSync=syncPlan;
+syncPlan=async function(c){if(!isParent())return childSync(c);const p='/families/'+c.code+'/state/plan';let r;
+ try{r=(await api(c,p,'GET')).fields.json.stringValue}catch(e){if(!/not found/i.test(e.message))throw e}
+ const local=()=>{const o={};SYNC.forEach(k=>data[k]&&(o[k]=data[k]));return o};let o=local();
+ if(r){const base=c.got||c.sent,remote=JSON.parse(r);o=c.fresh?remote:merge3(base?JSON.parse(base):{},o,remote);
+  if(canon(o)!==canon(local())){SYNC.forEach(k=>o[k]?data[k]=o[k]:delete data[k]);data.behavior=data.behavior||{start:dateKey(today()),marks:{}};data.weeks=data.weeks||{};renderTasks();renderBehavior();renderRules();renderWalks();renderWeek();renderDates()}}
+ const s=JSON.stringify(o);if(!r||canon(o)!==canon(JSON.parse(r)))await api(c,p,'PATCH',{fields:{json:S(s)}});c.fresh=false;c.got=c.sent=s;persistBefore()};
+const linkBtn=document.createElement('button');linkBtn.className='secondary';linkBtn.textContent='💻 PC / 2. Elternteil verbinden';$('setBox').appendChild(linkBtn);
+linkBtn.onclick=()=>{if(!isParent()){alert('Das geht nur im Eltern-Konto.');return}if(!canEdit())return;const c=cl();
+ if(c.paired&&c.rt){const key=btoa(JSON.stringify({c:c.code,r:c.rt,u:c.uid}));ask('Schlüssel kopieren und am PC einfügen. Geheim halten!','text',()=>{});$('askInput').value=key;$('askInput').select();navigator.clipboard?.writeText(key).catch(()=>{})}
+ else ask('Schlüssel vom Eltern-Handy einfügen','text',v=>{try{const k=JSON.parse(atob(v.trim()));if(!k.c||!k.r||!k.u)throw 0;Object.assign(c,{code:k.c,rt:k.r,uid:k.u,paired:true,fresh:true,msgs:[],last:'',got:'',sent:''});persist();renderMessages();alert('Verbunden!');pull()}catch(e){alert('Der Schlüssel ist nicht richtig. Bitte komplett kopieren.')}})};
+if(/Windows/.test(navigator.userAgent)&&'Notification'in window&&Notification.permission==='default')addEventListener('click',()=>Notification.requestPermission(),{once:true});
 applyRole();renderBehavior();renderWeek();persist();lock();pull();
 localStorage.removeItem('mp-try');
 function showCode(code){const o=document.createElement('div');o.className='modal show';o.style.zIndex=20;o.innerHTML='<div class="dialog" style="text-align:center"><h3>🔑 Dein Familien-Code</h3><div class="code">'+code.slice(0,4)+' '+code.slice(4)+'</div><p class="note">Gib den Code am Kinderhandy ein.</p><button class="primary">Fertig</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)}
