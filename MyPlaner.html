@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="61">
-<script>(function(){if(window.MPV)return;window.MPV=61;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>61)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="62">
+<script>(function(){if(window.MPV)return;window.MPV=62;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>62)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -487,8 +487,14 @@ function renderFam(){if(sec.hidden)return;earn();sec.innerHTML='';const wk=weekK
  c=card('🎂 Countdown');const list=G('cds',[{n:'Mein Geburtstag',d:2,m:2},{n:'Geburtstag Chris',d:12,m:2},{n:'Geburtstag Maddy',d:7,m:12}]);
  list.map(x=>{let t=new Date(now.getFullYear(),x.m-1,x.d);if(t<new Date(now.getFullYear(),now.getMonth(),now.getDate()))t.setFullYear(t.getFullYear()+1);return{x,left:Math.round((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)}}).sort((a,b)=>a.left-b.left).forEach(({x,left})=>{const r=E(c,'div',`${x.n} (${x.d}.${x.m}.): ${left?'noch '+left+' Tage':'HEUTE 🎉'}`);r.className='task';E(r,'button','🗑️',()=>ask('Löschen?',false,()=>famSet('cds',list.filter(y=>y!==x))))});
  E(c,'button','➕ Datum',()=>asks('Name und Datum, z. B. Ferien 29.3',v=>{const m=v.match(/^(.+?)\s+(\d{1,2})\.(\d{1,2})\.?$/);if(!m||m[2]>31||m[3]>12){alert('Bitte so schreiben: Ferien 29.3');return}famSet('cds',[...list,{n:m[1],d:+m[2],m:+m[3]}])}));
- [['🎒 Stundenplan','tt'],['🍝 Essensplan','meal']].forEach(([title,key])=>{c=card(title);days.forEach((d,i)=>{const r=E(c,'div',d+': '+G(key+i,'–'));r.className='task';E(r,'button','✏️',()=>{asks(title+' '+d+' (– zum Leeren)',v=>famSet(key+i,v));$('askInput').value=G(key+i,'')})})});
+ ttCard();[['🍝 Essensplan','meal']].forEach(([title,key])=>{c=card(title);days.forEach((d,i)=>{const r=E(c,'div',d+': '+G(key+i,'–'));r.className='task';E(r,'button','✏️',()=>{asks(title+' '+d+' (– zum Leeren)',v=>famSet(key+i,v));$('askInput').value=G(key+i,'')})})});
  c=card('📍 Bescheid sagen');E(c,'button','📍 Ich bin gut angekommen',()=>{if(!cl()?.paired){alert('Erst verbinden.');return}post_({text:'📍 Ich bin gut angekommen!',did:devId()});alert('Gesendet!')})}
+const SUB=['de','geo','mbi','ma','sp','fm','ges','hw/tw/ta','eng','mu','mnt','ku','eth/reg'];
+const ttDay=i=>{const v=G('tt'+i,[]);return Array.isArray(v)?v:[]};
+function ttCard(){const c=card('🎒 Stundenplan');E(c,'p','Tag antippen, um Fächer auszuwählen.');days.forEach((d,i)=>{const l=ttDay(i),r=E(c,'div','');r.className='task';r.style.cssText='cursor:pointer;display:block;white-space:pre-line';r.textContent=d+':\n'+(l.some(x=>x)?l.map((x,n)=>(n+1)+'. Stunde: '+(x||'–')).join('\n'):'noch leer');r.onclick=()=>ttEdit(i)})}
+function ttEdit(i){const m=E(document.body,'div','');m.className='modal show';const box=E(m,'div','');box.className='dialog';E(box,'h3','Stundenplan '+days[i]);const old=ttDay(i);
+ const sel=[...Array(8)].map((_,n)=>{const r=E(box,'label',(n+1)+'. Stunde ');r.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:8px 0';const x=E(r,'select','');x.style.cssText='font-size:16px;padding:8px;min-width:130px';['',...SUB].forEach(f=>{const o=E(x,'option',f||'–');o.value=f});x.value=old[n]||'';return x});
+ E(box,'button','Speichern',()=>{const l=sel.map(x=>x.value);while(l.length&&!l[l.length-1])l.pop();m.remove();famSet('tt'+i,l)},'primary');E(box,'button','Abbrechen',()=>m.remove())}
 setInterval(()=>{if(!timerEnd)return;const o=$('tOut');if(o)o.textContent=timerText+': '+clock();if(Date.now()>=timerEnd){timerEnd=0;sound('win');alert('⏱️ Fertig: '+timerText);renderFam()}},1000);
 const reactBefore=renderMessages;renderMessages=function(){reactBefore();const c=cl();if(!c?.paired)return;const list=[...c.msgs].reverse();[...$('messages').querySelectorAll('.msg')].forEach((el,i)=>{const m=list[i];if(!m||m.from===data.accounts[data.current].name)return;['❤️','👍','😂'].forEach(r=>E(el,'button',r,()=>post_({text:r+' zu: „'+String(m.text||'Foto').slice(0,30)+'“',did:devId()})))})};
 applyRole();renderBehavior();renderWeek();persist();lock();pull();
