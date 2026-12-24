@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="58">
-<script>(function(){if(window.MPV)return;window.MPV=58;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>58)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="59">
+<script>(function(){if(window.MPV)return;window.MPV=59;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>59)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -389,7 +389,7 @@ async function pull(){let c=cl();if(busy||(document.hidden&&!/Windows/.test(navi
  let q={from:[{collectionId:'msgs'}],orderBy:[{field:{fieldPath:'at'},direction:c.last?'ASCENDING':'DESCENDING'}],limit:20};
  if(c.last)q.where={fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{timestampValue:c.last}}};
  let res=(await api(c,'/families/'+c.code+':runQuery','POST',{structuredQuery:q})).filter(x=>x.document);if(!c.last)res.reverse();if(!res.length)return;
- res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','aud','pic','del','done','prof','did','dev'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(m.did){(c.devs=c.devs||{})[m.did]={name:m.from,role:m.role,dev:m.dev,at:f.at.timestampValue};persist();renderDevices()}if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if((f.uid.stringValue!==c.uid||m.from!==data.accounts?.[data.current]?.name)&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}});
+ res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','aud','pic','del','done','prof','did','dev'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(m.did){(c.devs=c.devs||{})[m.did]={name:m.from,role:m.role,dev:m.dev,at:f.at.timestampValue};persist();renderDevices()}if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done.startsWith('w:')){const [,i,wk]=m.done.split(':'),t=(data.wt||[]).find(t=>String(t.id)===i);if(t&&t.done!==wk){t.done=wk;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify(m.from+' hat erledigt: '+t.text,'✅ Wochenaufgabe')}return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if((f.did?.stringValue?f.did.stringValue!==devId():(f.uid.stringValue!==c.uid||m.from!==data.accounts?.[data.current]?.name))&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}});
  c.msgs=c.msgs.slice(-100);try{persist()}catch(e){c.msgs.forEach(m=>{m.img='';m.pic=''});persist()}renderMessages()
  }catch(e){console.log(e)}finally{busy=false}}
 send=async function(text,img){let c=cl(),me=data.accounts[data.current];if(!c?.paired)return;let fields={uid:S(c.uid),from:S(me.name),role:S(data.current),text:S(text||''),img:S(img||''),pic:S(me.pic||'')};
@@ -432,6 +432,25 @@ var annSig='',annAt=0;
 async function announce(){const c=data.account?cl():null,me=c&&data.accounts?.[data.current];if(!c?.paired||!me)return;const sig=[c.code,me.name,data.current].join('|');if(annSig===sig&&Date.now()-annAt<36e5)return;annSig=sig;annAt=Date.now();
  try{const fields={uid:S(c.uid),from:S(me.name),role:S(data.current),text:S(''),prof:S('1'),pic:S(me.pic||''),did:S(devId()),dev:S(devName())};await api(c,':commit','POST',{writes:[{update:{name:`${FB_DB}/families/${c.code}/msgs/${Date.now()}-${Math.random().toString(36).slice(2,8)}`,fields},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]});persistBefore()}catch(e){annSig=''}}
 setInterval(()=>{announce();renderDevices()},5000);
+SYNC.push('wt');
+const weekKey=()=>{const d=today();d.setDate(d.getDate()-(d.getDay()+6)%7);return dateKey(d)};
+const wBox=document.createElement('div');wBox.className='card';$('tasks').closest('.card').after(wBox);
+function renderWeekTasks(){const list=data.wt||(data.wt=[]),wk=weekKey();wBox.innerHTML='<h2>🗓️ Wochenaufgaben</h2>';
+ days.forEach((day,i)=>{const h=document.createElement('div');h.style.cssText='font-weight:700;margin-top:10px';h.textContent=day+':';wBox.appendChild(h);
+  const btn=(to,txt,fn)=>{const b=document.createElement('button');b.className='secondary';b.textContent=txt;b.onclick=fn;to.appendChild(b)};
+  list.filter(t=>t.day===i).forEach(t=>{const row=document.createElement('div');row.className='task';const l=document.createElement('span');l.textContent=(t.done===wk?'✅ ':'⬜ ')+t.text;row.appendChild(l);
+   if(t.done!==wk&&!isParent())btn(row,'Erledigt',()=>{t.done=wk;persist();renderTasks();sound('ok');post_({done:'w:'+t.id+':'+wk})});
+   if(isParent()&&canEdit())btn(row,'🗑️',()=>{list.splice(list.indexOf(t),1);persist();renderTasks()});wBox.appendChild(row)});
+  if(isParent()&&canEdit())btn(h,'➕',()=>ask('Neue Aufgabe für '+day,'text',text=>{data.wt.push({id:Date.now()%1e9,day:i,text,done:''});persist();renderTasks()}))})}
+const tasksBefore=renderTasks;renderTasks=function(){tasksBefore();renderWeekTasks()};
+const syncBefore=syncPlan;syncPlan=async function(c){const mine=isParent()?[]:(data.wt||[]).filter(t=>t.done).map(t=>[t.id,t.done]);await syncBefore(c);let hit=false;mine.forEach(([id,d])=>{const t=(data.wt||[]).find(t=>t.id===id);if(t&&d===weekKey()&&t.done!==d){t.done=d;hit=true}});if(hit){persistBefore();renderTasks()}};
+function optional(title,done){const no=()=>done('');$('askNo').addEventListener('click',no,{once:true});ask(title,'text',v=>{$('askNo').removeEventListener('click',no);done(v)})}
+const noteBox=document.createElement('div');noteBox.style.cssText='white-space:pre-line;margin-top:8px';$('days').after(noteBox);
+const behBefore=renderBehavior;renderBehavior=function(){behBefore();const b=data.behavior,n=Object.entries(b.notes||{}).filter(([k])=>b.marks[k]).sort().map(([k,v])=>'💬 '+fmt(parseDate(k))+': '+v);if(b.lastCross)n.unshift(b.lastCross);noteBox.textContent=n.join('\n')};
+const checkBefore=$('setCheck').onclick;$('setCheck').onclick=()=>{const k=activeDay;checkBefore();optional('Etwas dazu schreiben? (Abbrechen = nein)',v=>{if(!v)return;(data.behavior.notes=data.behavior.notes||{})[k]=v;persist();renderBehavior()})};
+$('setCross').onclick=()=>{const k=activeDay;closeDay();optional('Kreuz: Was möchtest du dazu schreiben? (Abbrechen = ohne Text)',v=>{const text='❌ Kreuz am '+fmt(parseDate(k))+(v?': '+v:'');restartPlan({...data.behavior.marks,[k]:'✕'});data.behavior.lastCross=text;persist();renderBehavior();sound('bad');reward(false);post_({text,did:devId()})})};
+const clearBefore=$('clearDay').onclick;$('clearDay').onclick=()=>{delete data.behavior.notes?.[activeDay];clearBefore()};
+setInterval(renderWeekTasks,60000);
 applyRole();renderBehavior();renderWeek();persist();lock();pull();
 localStorage.removeItem('mp-try');
 function showCode(code){const o=document.createElement('div');o.className='modal show';o.style.zIndex=20;o.innerHTML='<div class="dialog" style="text-align:center"><h3>🔑 Dein Familien-Code</h3><div class="code">'+code.slice(0,4)+' '+code.slice(4)+'</div><p class="note">Gib den Code am Kinderhandy ein.</p><button class="primary">Fertig</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)}
