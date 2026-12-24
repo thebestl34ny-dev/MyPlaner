@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="60">
-<script>(function(){if(window.MPV)return;window.MPV=60;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>60)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="61">
+<script>(function(){if(window.MPV)return;window.MPV=61;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>61)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -389,7 +389,7 @@ async function pull(){let c=cl();if(busy||(document.hidden&&!/Windows/.test(navi
  let q={from:[{collectionId:'msgs'}],orderBy:[{field:{fieldPath:'at'},direction:c.last?'ASCENDING':'DESCENDING'}],limit:20};
  if(c.last)q.where={fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{timestampValue:c.last}}};
  let res=(await api(c,'/families/'+c.code+':runQuery','POST',{structuredQuery:q})).filter(x=>x.document);if(!c.last)res.reverse();if(!res.length)return;
- res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','aud','pic','del','done','prof','did','dev'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(m.did){if(m.did!==devId()&&!c.devs?.[m.did])annSig='';(c.devs=c.devs||{})[m.did]={name:m.from,role:m.role,dev:m.dev,at:f.at.timestampValue};persist();renderDevices()}if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done.startsWith('w:')){const [,i,wk]=m.done.split(':'),t=(data.wt||[]).find(t=>String(t.id)===i);if(t&&t.done!==wk){t.done=wk;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify(m.from+' hat erledigt: '+t.text,'✅ Wochenaufgabe')}return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if((f.did?.stringValue?f.did.stringValue!==devId():(f.uid.stringValue!==c.uid||m.from!==data.accounts?.[data.current]?.name))&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}});
+ res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','aud','pic','del','done','prof','did','dev','ev'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.ev){try{famApply(JSON.parse(m.ev))}catch(e){}return}if(m.prof){if(m.did){if(m.did!==devId()&&!c.devs?.[m.did])annSig='';(c.devs=c.devs||{})[m.did]={name:m.from,role:m.role,dev:m.dev,at:f.at.timestampValue};persist();renderDevices()}if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done.startsWith('w:')){const [,i,wk]=m.done.split(':'),t=(data.wt||[]).find(t=>String(t.id)===i);if(t&&t.done!==wk){t.done=wk;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify(m.from+' hat erledigt: '+t.text,'✅ Wochenaufgabe')}return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if((f.did?.stringValue?f.did.stringValue!==devId():(f.uid.stringValue!==c.uid||m.from!==data.accounts?.[data.current]?.name))&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}});
  c.msgs=c.msgs.slice(-100);try{persist()}catch(e){c.msgs.forEach(m=>{m.img='';m.pic=''});persist()}renderMessages()
  }catch(e){console.log(e)}finally{busy=false}}
 send=async function(text,img){let c=cl(),me=data.accounts[data.current];if(!c?.paired)return;let fields={uid:S(c.uid),from:S(me.name),role:S(data.current),text:S(text||''),img:S(img||''),pic:S(me.pic||'')};
@@ -451,6 +451,46 @@ const checkBefore=$('setCheck').onclick;$('setCheck').onclick=()=>{const k=activ
 $('setCross').onclick=()=>{const k=activeDay;closeDay();optional('Kreuz: Was möchtest du dazu schreiben? (Abbrechen = ohne Text)',v=>{const text='❌ Kreuz am '+fmt(parseDate(k))+(v?': '+v:'');restartPlan({...data.behavior.marks,[k]:'✕'});data.behavior.lastCross=text;persist();renderBehavior();sound('bad');reward(false);post_({text,did:devId()})})};
 const clearBefore=$('clearDay').onclick;$('clearDay').onclick=()=>{delete data.behavior.notes?.[activeDay];clearBefore()};
 setInterval(renderWeekTasks,60000);
+SYNC.push('fam');
+const F=()=>data.fam||(data.fam={});const G=(k,d)=>F()[k]?F()[k].v:d;
+function famApply(o){for(const k in o)if(!F()[k]||F()[k].t<o[k].t)F()[k]=o[k];persistBefore();renderFam()}
+async function famSet(k,v){const e={v,t:Date.now()};F()[k]=e;persist();renderFam();const c=cl();if(!c?.paired)return;
+ try{await api(c,':commit','POST',{writes:[{update:{name:`${FB_DB}/families/${c.code}/msgs/${Date.now()}-${Math.random().toString(36).slice(2,8)}`,fields:{uid:S(c.uid),from:S(data.accounts[data.current].name),role:S(data.current),text:S(''),prof:S('1'),pic:S(data.accounts[data.current].pic||''),ev:S(JSON.stringify({[k]:e}))}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})}catch(e){fail(e)}}
+const famSync=syncPlan;syncPlan=async function(c){const mine={...F()};await famSync(c);famApply(mine)};
+const tab=document.createElement('button');tab.className='tab';tab.textContent='👨‍👩‍👧 Familie';document.querySelector('.tab').parentNode.appendChild(tab);
+const sec=document.createElement('section');sec.hidden=true;$('archive').after(sec);
+const all=['behavior','media','walk','dates','archive'];
+tab.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab));all.forEach(i=>$(i).hidden=true);sec.hidden=false;renderFam()};
+document.querySelectorAll('.tab').forEach(b=>{if(b!==tab)b.addEventListener('click',()=>sec.hidden=true)});
+const E=(p,tag,text,fn,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(fn){e.className=cls||'secondary';e.onclick=fn}p.appendChild(e);return e};
+const card=t=>{const c=E(sec,'div');c.className='card';E(c,'h2',t);return c};
+const asks=(t,f)=>ask(t,'text',f);
+let timerEnd=0,timerText='';
+const clock=()=>{const s=Math.max(0,Math.round((timerEnd-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function earn(){const add=k=>{if(!F()['e:'+k])F()['e:'+k]={v:1,t:Date.now()}};(data.tasks||[]).forEach(t=>t.done&&add('t'+t.id));(data.wt||[]).forEach(t=>t.done&&add('w'+t.id+t.done));Object.entries(data.behavior.marks).forEach(([k,v])=>v==='✓'&&add('m'+k))}
+function renderFam(){if(sec.hidden)return;earn();sec.innerHTML='';const wk=weekKey(),now=today();
+ const got=Object.keys(F()).filter(k=>k.startsWith('e:')).length,fed=G('fed',0),food=Math.max(0,got-fed),name=G('pet','');
+ let c=card('🐾 Haustier'+(name?': '+name:''));const hat=G('hat','');
+ const pet=E(c,'div',got<5?'🥚':hat+(fed<10?'🐣':fed<25?'🐥':'🦄'));pet.style.cssText='font-size:80px;text-align:center';
+ E(c,'p',got<5?'Noch '+(5-got)+' Haken oder Aufgaben, dann schlüpft das Ei.':'Futter: '+food+' 🍎 · Gefüttert: '+fed);
+ if(got>=5&&food)E(c,'button','🍎 Füttern',()=>{sound('ok');famSet('fed',fed+1)});
+ E(c,'button','✏️ Name geben',()=>asks('Wie heißt dein Tier?',v=>famSet('pet',v)));
+ [['🎀',3],['🎩',8],['🕶️',15],['👑',30]].forEach(([h,n])=>fed>=n&&E(c,'button',h,()=>famSet('hat',hat===h?'':h)));
+ c=card('📊 Diese Woche');const wkDays=[...Array(7)].map((_,i)=>{const d=parseDate(wk);d.setDate(d.getDate()+i);return dateKey(d)});
+ const n=m=>wkDays.filter(k=>data.behavior.marks[k]===m).length,w=data.wt||[];
+ E(c,'p',`✓ ${n('✓')} Haken · ✕ ${n('✕')} Kreuze · Wochenaufgaben ${w.filter(t=>t.done===wk).length} von ${w.length}`);
+ E(c,'p','Stimmung: '+wkDays.map((k,i)=>days[i]+' '+G('mood:'+k,'–')).join('  '));
+ c=card('😊 Wie geht es dir heute?');['😄','🙂','😐','😢','😠'].forEach(m=>{const b=E(c,'button',m,()=>famSet('mood:'+dateKey(now),m));if(G('mood:'+dateKey(now))===m)b.style.background='#ffe58a'});
+ c=card('⏱️ Timer');const out=E(c,'p',timerEnd?timerText+': '+clock():'');out.id='tOut';out.style.fontSize='28px';
+ [['🪥 Zähne',3],['📚 Hausaufgaben',20],['🧹 Aufräumen',10]].forEach(([t,m])=>E(c,'button',t+' '+m+' Min',()=>{timerText=t;timerEnd=Date.now()+m*6e4;window.AndroidApp?.remind?.(999999,timerEnd,'⏱️ Fertig: '+t);renderFam()}));
+ if(timerEnd)E(c,'button','Stopp',()=>{timerEnd=0;window.AndroidApp?.unremind?.(999999);renderFam()});
+ c=card('🎂 Countdown');const list=G('cds',[{n:'Mein Geburtstag',d:2,m:2},{n:'Geburtstag Chris',d:12,m:2},{n:'Geburtstag Maddy',d:7,m:12}]);
+ list.map(x=>{let t=new Date(now.getFullYear(),x.m-1,x.d);if(t<new Date(now.getFullYear(),now.getMonth(),now.getDate()))t.setFullYear(t.getFullYear()+1);return{x,left:Math.round((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)}}).sort((a,b)=>a.left-b.left).forEach(({x,left})=>{const r=E(c,'div',`${x.n} (${x.d}.${x.m}.): ${left?'noch '+left+' Tage':'HEUTE 🎉'}`);r.className='task';E(r,'button','🗑️',()=>ask('Löschen?',false,()=>famSet('cds',list.filter(y=>y!==x))))});
+ E(c,'button','➕ Datum',()=>asks('Name und Datum, z. B. Ferien 29.3',v=>{const m=v.match(/^(.+?)\s+(\d{1,2})\.(\d{1,2})\.?$/);if(!m||m[2]>31||m[3]>12){alert('Bitte so schreiben: Ferien 29.3');return}famSet('cds',[...list,{n:m[1],d:+m[2],m:+m[3]}])}));
+ [['🎒 Stundenplan','tt'],['🍝 Essensplan','meal']].forEach(([title,key])=>{c=card(title);days.forEach((d,i)=>{const r=E(c,'div',d+': '+G(key+i,'–'));r.className='task';E(r,'button','✏️',()=>{asks(title+' '+d+' (– zum Leeren)',v=>famSet(key+i,v));$('askInput').value=G(key+i,'')})})});
+ c=card('📍 Bescheid sagen');E(c,'button','📍 Ich bin gut angekommen',()=>{if(!cl()?.paired){alert('Erst verbinden.');return}post_({text:'📍 Ich bin gut angekommen!',did:devId()});alert('Gesendet!')})}
+setInterval(()=>{if(!timerEnd)return;const o=$('tOut');if(o)o.textContent=timerText+': '+clock();if(Date.now()>=timerEnd){timerEnd=0;sound('win');alert('⏱️ Fertig: '+timerText);renderFam()}},1000);
+const reactBefore=renderMessages;renderMessages=function(){reactBefore();const c=cl();if(!c?.paired)return;const list=[...c.msgs].reverse();[...$('messages').querySelectorAll('.msg')].forEach((el,i)=>{const m=list[i];if(!m||m.from===data.accounts[data.current].name)return;['❤️','👍','😂'].forEach(r=>E(el,'button',r,()=>post_({text:r+' zu: „'+String(m.text||'Foto').slice(0,30)+'“',did:devId()})))})};
 applyRole();renderBehavior();renderWeek();persist();lock();pull();
 localStorage.removeItem('mp-try');
 function showCode(code){const o=document.createElement('div');o.className='modal show';o.style.zIndex=20;o.innerHTML='<div class="dialog" style="text-align:center"><h3>🔑 Dein Familien-Code</h3><div class="code">'+code.slice(0,4)+' '+code.slice(4)+'</div><p class="note">Gib den Code am Kinderhandy ein.</p><button class="primary">Fertig</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)}
