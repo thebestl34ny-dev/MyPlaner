@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="49">
-<script>(function(){if(window.MPV)return;window.MPV=49;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>49)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="51">
+<script>(function(){if(window.MPV)return;window.MPV=51;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>51)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -376,11 +376,11 @@ renderMessages=function(){if(!data.account)return;let c=cl(),parent=isParent(),r
  $('write').hidden=$('photo').hidden=!c.paired;$('write').textContent=parent?'Nachricht ans Kind senden':'Nachricht an Eltern senden';
  if(!c.paired){root.innerHTML=`<div class="empty">${parent?(c.code?'<div class="code">'+c.code.slice(0,4)+' '+c.code.slice(4)+'</div>Am Kinderhandy eingeben · warte auf dein Kind …':'Erstelle einen Code und gib ihn am Kinderhandy ein.'):'Gib den Code vom Elternhandy ein.'}</div>`;return}
  [...c.msgs].reverse().forEach(m=>{let d=document.createElement('div');d.className='msg';d.textContent=`${m.from}: ${m.text||''}`;let a=document.createElement(m.pic?'img':'span');a.className='ava';if(m.pic)a.src=m.pic;else a.textContent=m.role==='parent'?'🦁':'🐵';d.prepend(a);if(m.img){let i=document.createElement('img');i.src=m.img;d.appendChild(i)}root.appendChild(d)});if(!c.msgs.length)root.innerHTML='<div class="empty">Verbunden! Noch keine Nachrichten.</div>'};
-const SYNC=['behavior','rules','walks','weeks','tasks'];
+const SYNC=['behavior','rules','walks','weeks','tasks','dates'];
 async function syncPlan(c){const p='/families/'+c.code+'/state/plan';
  if(isParent()){let o={};SYNC.forEach(k=>data[k]&&(o[k]=data[k]));let s=JSON.stringify(o);if(s===c.sent)return;await api(c,p,'PATCH',{fields:{json:S(s)}});c.sent=s;persist();return}
  let s;try{s=(await api(c,p,'GET')).fields.json.stringValue}catch(e){if(/not found/i.test(e.message))return;throw e}
- if(s===c.got)return;let o=JSON.parse(s),had=data.tasks||[];if(o.tasks){o.tasks.forEach(t=>{let h=had.find(x=>x.id===t.id);if(h?.done)t.done=true;if(!h&&!t.done){window.AndroidApp?.notified?.('task'+t.id)||notify('Neue Aufgabe: '+t.text);nag(t)}});had.forEach(h=>{if(!o.tasks.some(t=>t.id===h.id))unnag(h)});o.tasks.forEach(t=>t.done&&unnag(t))}SYNC.forEach(k=>o[k]?data[k]=o[k]:k==='rules'||k==='walks'?delete data[k]:0);c.got=s;persist();renderTasks();renderBehavior();renderRules();renderWalks();renderWeek()}
+ if(s===c.got)return;let o=JSON.parse(s),had=data.tasks||[];if(o.tasks){o.tasks.forEach(t=>{let h=had.find(x=>x.id===t.id);if(h?.done)t.done=true;if(!h&&!t.done){window.AndroidApp?.notified?.('task'+t.id)||notify('Neue Aufgabe: '+t.text);nag(t)}});had.forEach(h=>{if(!o.tasks.some(t=>t.id===h.id))unnag(h)});o.tasks.forEach(t=>t.done&&unnag(t))}if(o.dates){const old=data.dates||[];old.forEach(h=>{if(!o.dates.some(t=>t.id===h.id)){window.AndroidApp?.unremind?.(h.id);window.AndroidApp?.unremind?.(-h.id)}});o.dates.forEach(t=>{if(!old.some(h=>h.id===t.id)&&when(t)>Date.now())notify(`Neuer Termin: ${t.title} um ${t.time} Uhr`);if(when(t)>Date.now())remind(t)})}SYNC.forEach(k=>o[k]?data[k]=o[k]:k==='rules'||k==='walks'?delete data[k]:0);c.got=s;persist();renderTasks();renderBehavior();renderRules();renderWalks();renderWeek();renderDates()}
 let busy=false;
 async function pull(){let c=cl();if(busy||document.hidden||!c?.code)return;busy=true;try{
  if(!c.paired){let f=await api(c,'/families/'+c.code,'GET');if(!f.fields.child)return;c.paired=true;persist();renderMessages();sound('win')}
@@ -537,6 +537,19 @@ const btn=document.createElement('button');btn.className='secondary';
 const show=()=>{document.body.dataset.shape=shapes[i][0];btn.textContent='Form: '+shapes[i][1]};
 btn.onclick=()=>{i=(i+1)%shapes.length;try{localStorage.setItem('mp-shape',shapes[i][0])}catch(e){}show()};
 $('setBox').appendChild(btn);show();skin();
+})();
+</script>
+<script>
+(()=>{
+const list=[['🤺','Ritter','#8a9bb0'],['🧙','Zauberer','#5b3fb5'],['🥷','Ninja','#222831'],['🏴‍☠️','Pirat','#7a2e2e'],['👸','Prinzessin','#e86fa8'],['🤴','Prinz','#2f6fd0'],['🦸','Superheld','#d62828'],['🧑‍🚀','Astronaut','#14213d'],['🐉','Drache','#2d6a4f'],['🦄','Einhorn','#b66dff'],['🤖','Roboter','#457b9d'],['👾','Gamer','#10002b'],['🦁','Löwe','#e09f3e'],['🐺','Wolf','#495057'],['🧚','Fee','#2a9d8f']];
+const btn=document.createElement('button');btn.className='secondary';btn.textContent='🛡️ Avatar wählen';$('picBtn').after(btn);
+btn.onclick=()=>{const me=data.accounts?.[data.current];if(!me){alert('Erst ein Konto anlegen.');return}
+const o=document.createElement('div');o.className='modal show';o.style.zIndex=30;o.innerHTML='<div class="dialog" style="text-align:center;max-height:85vh;overflow:auto"><h3>🛡️ Wähle deinen Avatar</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div><div class="actions"><button class="secondary">Abbrechen</button></div></div>';
+const grid=o.querySelector('h3+div');o.querySelector('.actions button').onclick=()=>o.remove();
+list.forEach(([icon,name,color])=>{const c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,200,200);x.font='120px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(icon,100,110);const url=c.toDataURL('image/jpeg',.85);
+const t=document.createElement('div');t.style.cssText='cursor:pointer;font-size:12px;font-weight:700';const i=document.createElement('img');i.src=url;i.alt=name;i.style.cssText='width:100%;border-radius:50%';t.append(i,name);
+t.onclick=()=>{const old=me.pic;me.pic=url;try{persist()}catch(e){me.pic=old;alert('Der Speicher ist voll.');return}o.remove();applyRole();sound('ok')};grid.appendChild(t)});
+document.body.appendChild(o)};
 })();
 </script>
 </body></html>
