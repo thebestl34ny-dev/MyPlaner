@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="53">
-<script>(function(){if(window.MPV)return;window.MPV=53;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>53)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="54">
+<script>(function(){if(window.MPV)return;window.MPV=54;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>54)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -576,5 +576,9 @@ document.body.appendChild(o)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(picking){setTimeout(()=>picking=false,1500);return}
 setTimeout(()=>{if(!document.hidden&&isParent()&&$('lock').classList.contains('show')&&bioOn()){bioBtn.hidden=false;bioBtn.onclick()}},400)});
 try{if(data.account&&isParent()&&window.AndroidApp?.bioAvailable?.()&&!localStorage.getItem('mp-bio')&&!localStorage.getItem('mp-bioask')){localStorage.setItem('mp-bioask','1');bioSet.onclick()}}catch(e){}
+</script>
+<script>
+(()=>{const old=weather;weather=async function(){await old();try{const r=await fetch('https://api.brightsky.dev/current_weather?lat=50.98&lon=11.33&t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const w=(await r.json()).weather,t=w?.temperature;if(typeof t!=='number'||Date.now()-new Date(w.timestamp)>5400000)return;const el=$('weather');el.textContent=el.textContent.replace(/-?\d+ °C/,Math.round(t)+' °C')}catch(e){}};
+$('weather').onclick=weather;weather();setInterval(()=>{if(!document.hidden)weather()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)weather()})})();
 </script>
 </body></html>
