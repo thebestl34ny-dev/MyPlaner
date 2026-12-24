@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="33">
-<script>(function(){if(window.MPV)return;window.MPV=33;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>33)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="37">
+<script>(function(){if(window.MPV)return;window.MPV=37;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>37)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -94,6 +94,7 @@ input[type=range]{padding:0;accent-color:#2e7d32}.who{flex-wrap:wrap}
 <body>
 <header><button id="gear" aria-label="Einstellungen">⚙️</button><div class="top">DEIN ALLTAG · DEIN FORTSCHRITT</div><h1>MyPlaner</h1></header>
 <main>
+<div id="family" style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:0 0 12px"></div>
 <div class="who"><span id="who"></span><span style="display:flex;gap:6px"><button class="secondary" id="switch">Konto wechseln</button><button class="secondary" id="unlock"></button></span></div>
 <div class="tabs"><button class="tab active" data-tab="behavior">Verhaltensplan</button><button class="tab" data-tab="media">Medienzeit Zusatz</button><button class="tab" data-tab="walk">Gassi-Runde</button><button class="tab" data-tab="dates">Termine</button><button class="tab" data-tab="archive">Archiv</button></div>
 <section id="behavior">
@@ -153,9 +154,11 @@ const canEdit=()=>!!data.account&&(isParent()||unlocked);
 function applyRole(){let a=data.account;document.body.classList.toggle('locked',!canEdit());$('setup').classList.toggle('show',!a);if(!a)return;$('who').textContent=`${a.name} · ${isParent()?'Elternteil':'Kind'}`;$('unlock').hidden=isParent();$('unlock').textContent=unlocked?'Eltern-Modus beenden':'Eltern-Modus';renderMessages()}
 function reward(ok){let n=data.account.child;if(ok)notify(isParent()?`${n} hat die Belohnung geschafft! 🎉`:'Du hast deine Belohnung geschafft! 🎉');else notify(isParent()?`${n} hat die Belohnung nicht geschafft.`:'Du hast die Belohnung nicht geschafft. Kein Faulenzer-Tag.')}
 function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+if(!localStorage.getItem('mp-reset1')){data.accounts={};delete data.account;delete data.current;delete data.cloud;persist();localStorage.setItem('mp-reset1','1')}
 function weekId(d){return dateKey(monday(d))}
 function weekData(){let id=weekId(today());if(!data.weeks[id])data.weeks[id]={};return data.weeks[id]}
-function notify(msg){if(window.AndroidApp){if(AndroidApp.permission()==='granted')AndroidApp.remind(Math.floor(Math.random()*1e9),Date.now(),msg);return}if('Notification'in window&&Notification.permission==='granted'){try{new Notification('MyPlaner',{body:msg,icon:'icon-192.png'})}catch(e){}}}
+function category(m){return /^Neuer Termin/.test(m)?'📅 Termin':/^(Neue Aufgabe|Aufgabe erledigt)/.test(m)?'✅ Aufgabe':/Belohnung/.test(m)?'🎁 Belohnung':/Verhaltensplan/.test(m)?'⭐ Verhaltensplan':/Minuten|Note \d|-Eintrag|Zusatzzeit/.test(m)?'🎮 Medienzeit':/eingeladen|Einladung/.test(m)?'👨‍👩‍👧 Familie':'MyPlaner'}
+function notify(msg,title){if(window.AndroidApp){if(AndroidApp.permission()==='granted')AndroidApp.show(title||category(msg),msg);return}if('Notification'in window&&Notification.permission==='granted'){try{new Notification('MyPlaner',{body:msg,icon:'icon-192.png'})}catch(e){}}}
 function renderBehavior(){
  let start=parseDate(data.behavior.start), checks=0,crosses=0;document.getElementById('period').textContent=`Start: ${fmt(start)} · Tag 1 bis 28`;
  let root=document.getElementById('days');root.innerHTML='';
@@ -212,7 +215,7 @@ $('notifyBtn').onclick=$('notifyMedia').onclick=async()=>{if(!('Notification'in 
 $('resetBehavior').onclick=()=>{if(!canEdit())return;ask('Neuen Plan starten? Der alte kommt ins Archiv.',false,()=>{restartPlan({...data.behavior.marks});sound('ok');notify('Ein neuer Verhaltensplan wurde gestartet.');alert('Neuer Plan gestartet.')})};
 $('clearEntry').onclick=()=>{if(!activeCell||!canEdit())return;let w=weekData(),{date,col}=activeCell;if(w[date])delete w[date][col];persist();renderWeek();closeModal()};
 function renderMessages(){if(!data.account)return;let root=$('messages');root.innerHTML='';let list=data.messages||[];if(!list.length)root.innerHTML='<div class="empty">Noch keine Nachrichten.</div>';list.slice(0,10).forEach(m=>{let d=document.createElement('div');d.className='msg';d.textContent=`${m.from} (${new Date(m.time).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}): ${m.text}`;root.appendChild(d)});$('write').hidden=!isParent();$('write').textContent=`Nachricht an ${data.account.child} senden`;$('delAccount').hidden=false}
-$('write').onclick=()=>{if(!isParent())return;ask(`Nachricht an ${data.account.child}`,'text',text=>{(data.messages=data.messages||[]).unshift({from:data.account.name,text,time:Date.now()});persist();renderMessages();sound('msg');notify(`${data.account.name}: ${text}`)})};
+$('write').onclick=()=>{if(!isParent())return;ask(`Nachricht an ${data.account.child}`,'text',text=>{(data.messages=data.messages||[]).unshift({from:data.account.name,text,time:Date.now()});persist();renderMessages();sound('msg');notify(`${data.account.name}: ${text}`,'💬 Nachricht')})};
 $('delAccount').onclick=()=>ask('Eltern-PIN zum Löschen eingeben','pin',pin=>{if(pin!==data.account.pin){alert('Falscher PIN.');return}delete data.account;unlocked=false;persist();['myName','kidName','pin'].forEach(i=>$(i).value='');applyRole()});
 function lock(){if(isParent()){$('lockPin').value='';$('lock').classList.add('show')}}
 $('lockOk').onclick=()=>{if($('lockPin').value!==data.account.pin){alert('Falscher PIN.');return}$('lock').classList.remove('show')};
@@ -230,7 +233,7 @@ $('create').onclick=async()=>{let name=$('myName').value.trim(),pin=$('pin').val
 switchRole=function(){let next=isParent()?'child':'parent';unlocked=false;if(!data.accounts[next]){openSetup(next);return}data.current=next;sync();persist();applyRole()};
 $('switch').onclick=()=>{if(isParent()||!data.accounts.parent)switchRole();else{pinSwitch=true;$('pinTry').value='';$('pinModal').classList.add('show')}};
 $('delAccount').onclick=()=>{let done=pin=>{if(data.accounts.parent&&pin!==data.accounts.parent.pin){alert('Falscher PIN.');return}delete data.accounts[data.current];if(data.accounts.child){delete data.accounts.child.invite;delete data.accounts.child.linked}data.messages=[];delete data.current;unlocked=false;persist();openSetup()};data.accounts.parent?ask('Eltern-PIN zum Löschen eingeben','pin',done):ask('Konto wirklich löschen?',false,done)};
-function send(text,img){let m={from:data.account.name,text,img,time:Date.now()};(data.messages=data.messages||[]).unshift(m);data.messages.length=Math.min(data.messages.length,30);for(;;){try{persist();break}catch(e){let old=[...data.messages].reverse().find(x=>x.img&&x!==m);if(!old){data.messages.shift();alert('Das Foto passt nicht mehr in den Speicher.');persist();return}delete old.img}}renderMessages();sound('msg');notify(`${m.from}: ${text||'📷 Foto'}`)}
+function send(text,img){let m={from:data.account.name,text,img,time:Date.now()};(data.messages=data.messages||[]).unshift(m);data.messages.length=Math.min(data.messages.length,30);for(;;){try{persist();break}catch(e){let old=[...data.messages].reverse().find(x=>x.img&&x!==m);if(!old){data.messages.shift();alert('Das Foto passt nicht mehr in den Speicher.');persist();return}delete old.img}}renderMessages();sound('msg');notify(`${m.from}: ${text||'📷 Foto'}`,'💬 Nachricht')}
 renderMessages=function(){if(!data.account)return;let c=data.accounts.child,linked=!!c?.linked,parent=isParent(),root=$('messages');root.innerHTML='';
  $('invite').hidden=!parent||linked;$('invitation').hidden=parent||!c?.invite||linked;$('inviteText').textContent=c?.invite?`${c.invite} lädt dich ein.`:'';
  $('write').hidden=$('photo').hidden=!linked;$('write').textContent=parent?`Nachricht an ${c?.name} senden`:`Nachricht an ${data.accounts.parent?.name} senden`;
@@ -355,15 +358,16 @@ const SYNC=['behavior','rules','walks','weeks','tasks'];
 async function syncPlan(c){const p='/families/'+c.code+'/state/plan';
  if(isParent()){let o={};SYNC.forEach(k=>data[k]&&(o[k]=data[k]));let s=JSON.stringify(o);if(s===c.sent)return;await api(c,p,'PATCH',{fields:{json:S(s)}});c.sent=s;persist();return}
  let s;try{s=(await api(c,p,'GET')).fields.json.stringValue}catch(e){if(/not found/i.test(e.message))return;throw e}
- if(s===c.got)return;let o=JSON.parse(s),had=data.tasks||[];if(o.tasks){o.tasks.forEach(t=>{let h=had.find(x=>x.id===t.id);if(h?.done)t.done=true;if(!h&&!t.done){notify('Neue Aufgabe: '+t.text);nag(t)}});had.forEach(h=>{if(!o.tasks.some(t=>t.id===h.id))unnag(h)});o.tasks.forEach(t=>t.done&&unnag(t))}SYNC.forEach(k=>o[k]?data[k]=o[k]:k==='rules'||k==='walks'?delete data[k]:0);c.got=s;persist();renderTasks();renderBehavior();renderRules();renderWalks();renderWeek()}
+ if(s===c.got)return;let o=JSON.parse(s),had=data.tasks||[];if(o.tasks){o.tasks.forEach(t=>{let h=had.find(x=>x.id===t.id);if(h?.done)t.done=true;if(!h&&!t.done){window.AndroidApp?.notified?.('task'+t.id)||notify('Neue Aufgabe: '+t.text);nag(t)}});had.forEach(h=>{if(!o.tasks.some(t=>t.id===h.id))unnag(h)});o.tasks.forEach(t=>t.done&&unnag(t))}SYNC.forEach(k=>o[k]?data[k]=o[k]:k==='rules'||k==='walks'?delete data[k]:0);c.got=s;persist();renderTasks();renderBehavior();renderRules();renderWalks();renderWeek()}
 let busy=false;
 async function pull(){let c=cl();if(busy||document.hidden||!c?.code)return;busy=true;try{
  if(!c.paired){let f=await api(c,'/families/'+c.code,'GET');if(!f.fields.child)return;c.paired=true;persist();renderMessages();sound('win')}
+ await sendProfile(c);
  await syncPlan(c);
  let q={from:[{collectionId:'msgs'}],orderBy:[{field:{fieldPath:'at'},direction:c.last?'ASCENDING':'DESCENDING'}],limit:20};
  if(c.last)q.where={fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{timestampValue:c.last}}};
  let res=(await api(c,'/families/'+c.code+':runQuery','POST',{structuredQuery:q})).filter(x=>x.document);if(!c.last)res.reverse();if(!res.length)return;
- res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','pic','del','done'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if(f.uid.stringValue!==c.uid){sound('msg');notify(`${m.from}: ${m.text||'📷 Foto'}`)}});
+ res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','pic','del','done','prof'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if(f.uid.stringValue!==c.uid&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||'📷 Foto'}`,'💬 Nachricht')}});
  c.msgs=c.msgs.slice(-100);try{persist()}catch(e){c.msgs.forEach(m=>{m.img='';m.pic=''});persist()}renderMessages()
  }catch(e){console.log(e)}finally{busy=false}}
 send=async function(text,img){let c=cl(),me=data.accounts[data.current];if(!c?.paired)return;let fields={uid:S(c.uid),from:S(me.name),role:S(data.current),text:S(text||''),img:S(img||''),pic:S(me.pic||'')};
@@ -372,7 +376,7 @@ $('write').onclick=()=>ask($('write').textContent,'text',t=>send(t));
 $('invite').onclick=async()=>{let c=cl();if(isParent()){if(!canEdit())return;try{if(!c.code){await token(c);const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>A[n%32]).join('');await api(c,'/families?documentId='+code,'POST',{fields:{parent:S(c.uid)}});c.code=code;persist();renderMessages()}showCode(c.code)}catch(e){fail(e)}}
  else ask('Code vom Elternhandy','text',async v=>{try{let code=v.toUpperCase().replace(/[^A-Z0-9]/g,'');await token(c);await api(c,'/families/'+code+'?updateMask.fieldPaths=child&currentDocument.exists=true','PATCH',{fields:{child:S(c.uid)}});c.code=code;c.paired=true;persist();renderMessages();sound('win');party();pull()}catch(e){fail(e)}})};
 setInterval(pull,5000);const persistBefore=persist;let soon;persist=function(){persistBefore();clearTimeout(soon);soon=setTimeout(pull,500)};document.addEventListener('visibilitychange',pull);
-function nag(t){window.AndroidApp&&AndroidApp.remind(t.id,Date.now()+3600000,'Noch nicht erledigt: '+t.text)}
+function nag(t){window.AndroidApp&&AndroidApp.remind(t.id,Date.now()+3600000,'✅ Aufgabe noch nicht erledigt: '+t.text)}
 function unnag(t){window.AndroidApp&&t.id&&AndroidApp.unremind(t.id)}
 (data.tasks||[]).forEach(t=>t.id||(t.id=Math.floor(Math.random()*1e9)));
 async function post_(o){let c=cl();if(!c?.paired)return;try{let fields={uid:S(c.uid),from:S(data.accounts[data.current].name),role:S(data.current),text:S('')};for(let k in o)fields[k]=S(o[k]);await api(c,':commit','POST',{writes:[{update:{name:`${FB_DB}/families/${c.code}/msgs/${Date.now()}-${Math.random().toString(36).slice(2,8)}`,fields},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]});pull()}catch(e){fail(e)}}
@@ -382,6 +386,23 @@ $('startDate').onchange=()=>{let v=$('startDate').value;if(!v||!canEdit())return
 applyRole();renderBehavior();renderWeek();persist();lock();pull();
 localStorage.removeItem('mp-try');
 function showCode(code){const o=document.createElement('div');o.className='modal show';o.style.zIndex=20;o.innerHTML='<div class="dialog" style="text-align:center"><h3>🔑 Dein Familien-Code</h3><div class="code">'+code.slice(0,4)+' '+code.slice(4)+'</div><p class="note">Gib den Code am Kinderhandy ein.</p><button class="primary">Fertig</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)}
+function renderFamily(){const root=$('family');if(!root)return;root.innerHTML='';if(!data.account)return;const c=cl(),list=[],add=p=>{if(p?.name&&!list.some(x=>x.role===p.role&&x.name===p.name))list.push(p)};
+if(c?.paired)Object.values(c.profs||{}).forEach(add);['parent','child'].forEach(r=>{const a=data.accounts?.[r];if(a)add({name:a.name,role:r,pic:a.pic})});
+list.sort((a,b)=>(a.role==='child')-(b.role==='child')).forEach(p=>{const box=document.createElement('div');box.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;color:#222;border-radius:16px;padding:8px 12px;min-width:76px;font-weight:700;font-size:13px';const e=document.createElement(p.pic?'img':'span');if(p.pic){e.src=p.pic;e.style.cssText='width:52px;height:52px;border-radius:50%;object-fit:cover'}else{e.textContent=p.role==='parent'?'🦁':'🐵';e.style.cssText='font-size:38px;line-height:52px'}const n=document.createElement('span');n.textContent=p.name;box.append(e,n);root.appendChild(box)})}
+async function sendProfile(c){const me=data.accounts?.[data.current];if(!me)return;const sig=c.code+'|'+me.name+'|'+(me.pic||'');if(c.profSent===sig)return;try{const fields={uid:S(c.uid),from:S(me.name),role:S(data.current),text:S(''),prof:S('1'),pic:S(me.pic||'')};await api(c,':commit','POST',{writes:[{update:{name:`${FB_DB}/families/${c.code}/msgs/${Date.now()}-${Math.random().toString(36).slice(2,8)}`,fields},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]});c.profSent=sig;persist()}catch(e){console.log(e)}}
+const famRole=applyRole;applyRole=function(){famRole();renderFamily()};const famMsgs=renderMessages;renderMessages=function(){famMsgs();renderFamily()};renderFamily();
+$('settings').querySelector('p.note:last-of-type').textContent='MyPlaner Version '+window.MPV;
+function watchNative(){if(!window.AndroidApp?.watch)return;const c=data.account?cl():null;if(c?.paired&&c.code&&c.rt)AndroidApp.watch(c.code,c.rt,c.uid,data.current,c.last||'','|'+(data.tasks||[]).map(t=>t.id).join('|')+'|');else AndroidApp.watch('','','','','','')}
+setInterval(watchNative,4000);watchNative();document.addEventListener('visibilitychange',watchNative);
+let bioWant=null;
+function bioOn(){return window.AndroidApp?.bioAvailable?.()&&localStorage.getItem('mp-bio')===data.accounts?.parent?.name}
+window.__bio=ok=>{const w=bioWant;bioWant=null;if(!ok||!w)return;if(w==='enable'){localStorage.setItem('mp-bio',data.accounts.parent.name);bioLabel();alert('Fingerabdruck ist an.')}else $('lock').classList.remove('show')};
+const bioBtn=document.createElement('button');bioBtn.className='primary';bioBtn.textContent='👆 Mit Fingerabdruck';bioBtn.onclick=()=>{bioWant='unlock';AndroidApp.bio()};$('lockOk').parentNode.appendChild(bioBtn);
+const lockBefore=lock;lock=function(){lockBefore();bioBtn.hidden=!bioOn();if(isParent()&&bioOn())bioBtn.onclick()};
+const bioSet=document.createElement('button');bioSet.className='secondary';function bioLabel(){bioSet.hidden=!(window.AndroidApp?.bioAvailable?.()&&data.account&&isParent());bioSet.textContent='👆 Fingerabdruck: '+(data.account&&bioOn()?'an':'aus')}
+bioSet.onclick=()=>{if(bioOn()){localStorage.removeItem('mp-bio');bioLabel()}else if(confirm('Nur auf dem Eltern-Handy einschalten: Jeder auf diesem Handy gespeicherte Finger kann dann entsperren.')){bioWant='enable';AndroidApp.bio()}};
+$('setBox').appendChild(bioSet);$('gear').addEventListener('click',bioLabel);
+bioBtn.hidden=!(data.account&&bioOn());if($('lock').classList.contains('show')&&!bioBtn.hidden)bioBtn.onclick();
 const UURL=()=>localStorage.getItem('mp-url')||'https://raw.githubusercontent.com/thebestl34ny-dev/MyPlaner/main/MyPlaner.html';
 let upBusy=false,upNo=0;
 function topCard(html){document.getElementById('upCard')?.remove();const c=document.createElement('div');c.id='upCard';c.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:98;max-width:460px;margin:auto;padding:14px;border-radius:18px;background:#04122e;color:#fff;box-shadow:0 10px 30px #0007;border:2px solid #25a0ff;text-align:center;transform:translateY(-140%);transition:transform .45s ease';c.innerHTML=html;document.body.appendChild(c);c.getBoundingClientRect();c.style.transform='translateY(0)';c.close=()=>{c.style.transform='translateY(-140%)';setTimeout(()=>c.remove(),500)};return c}
@@ -389,14 +410,17 @@ const upBtn='border:0;border-radius:12px;padding:11px 0;flex:1;font-weight:700;f
 function swapApp(h,v){const last=setTimeout(()=>{},0);for(let i=0;i<=last;i++){clearTimeout(i);clearInterval(i)}
 document.open();document.write('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;overflow:hidden;background:#04122e"><iframe style="border:0;width:100vw;height:100vh;display:block"></iframe>');document.close();
 const f=document.querySelector('iframe');window.__perm=x=>f.contentWindow.__perm&&f.contentWindow.__perm(x);f.srcdoc=h.replace('<script>','<script>window.MPV='+v+'<\/script><script>')}
-function install(h,v){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04122e;color:#fff;font-size:20px';o.innerHTML='<img src="icon-192.png" width="120" alt=""><p>Update im Gange …</p><progress></progress>';document.body.appendChild(o);
+async function install(h,v){const o=document.createElement('div');o.id='upScreen';o.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04122e;color:#fff;font-size:20px;text-align:center';o.innerHTML='<img src="icon-192.png" width="120" alt=""><p>Update im Gange …</p><progress max="100" value="0" style="width:70%;height:18px"></progress><p id="upPct" style="font-size:34px;font-weight:700;margin:8px">0 %</p><p id="upInfo" style="font-size:15px;opacity:.8">Lädt …</p>';document.body.appendChild(o);
+const total=new Blob([h]).size,t0=Date.now(),show=got=>{const p=Math.min(100,Math.round(got/total*100)),left=got?Math.ceil((Date.now()-t0)/got*(total-got)/1000):0;o.querySelector('progress').value=p;o.querySelector('#upPct').textContent=p+' %';o.querySelector('#upInfo').textContent=Math.min(Math.round(got/1024),Math.round(total/1024))+' von '+Math.round(total/1024)+' KB'+(p<100?(left?' · noch ca. '+left+' Sek.':''):' · Wird installiert …')};
+try{const r=await fetch(UURL()+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;show(got)}const fresh=await new Blob(parts).text();if(+(fresh.match(/name="mp-version" content="(\d+)"/)||[])[1]===v)h=fresh}catch(e){}
+show(total);
 try{localStorage.setItem('mp-app',h)}catch(e){o.remove();alert('Nicht genug Speicher für das Update.');return}
-setTimeout(()=>{location.reload();setTimeout(()=>swapApp(h,v),2500)},1200)}
+setTimeout(()=>{location.reload();setTimeout(()=>swapApp(h,v),2500)},1500)}
 async function update(say){if(upBusy)return;upBusy=true;try{const r=await fetch(UURL()+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const h=await r.text(),v=+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!v)throw 0;
 if(v<=window.MPV){if(say)alert('Alles aktuell.')}else if(say||v!==upNo){if(!document.querySelector('#upCard button')){const c=topCard('<b>🔄 Neues Update verfügbar</b><div style="margin:6px 0 10px">Jetzt installieren?</div><div style="display:flex;gap:10px"><button style="'+upBtn+'background:#25a0ff;color:#fff">Ja</button><button style="'+upBtn+'background:#c3cbe0;color:#04122e">Nein</button></div>');const[j,n]=c.querySelectorAll('button');j.onclick=()=>{c.remove();install(h,v)};n.onclick=()=>{upNo=v;c.close()}}}}
 catch(e){if(say)alert('Update-Adresse nicht erreichbar oder falsche Datei.')}finally{upBusy=false}}
 setInterval(()=>{if(!document.hidden)update()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){upNo=0;update()}});
 if(localStorage.getItem('mp-app')&&localStorage.getItem('mp-seen')!==String(window.MPV)){const c=topCard('<b>✅ Update installiert!</b><div>Version '+window.MPV+'</div>');c.onclick=c.close;setTimeout(c.close,4000)}
 localStorage.setItem('mp-seen',String(window.MPV));
 const ub=document.createElement('button');ub.className='secondary';ub.textContent='🔄 Update-Adresse';ub.onclick=()=>{if(!canEdit())return;ask('Update-Adresse (https://…)','text',u=>{if(!u.startsWith('https://')){alert('Die Adresse muss mit https:// beginnen.');return}localStorage.setItem('mp-url',u);update(true)});$('askInput').value=localStorage.getItem('mp-url')||''};$('setBox').appendChild(ub);update();
