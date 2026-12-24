@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="40">
-<script>(function(){if(window.MPV)return;window.MPV=40;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>40)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="42">
+<script>(function(){if(window.MPV)return;window.MPV=42;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>42)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -402,13 +402,31 @@ window.__bio=ok=>{const w=bioWant;bioWant=null;if(!ok||!w)return;if(w==='enable'
 const bioBtn=document.createElement('button');bioBtn.className='primary';bioBtn.textContent='👆 Mit Fingerabdruck';bioBtn.onclick=()=>{bioWant='unlock';AndroidApp.bio()};$('lockOk').parentNode.appendChild(bioBtn);
 const lockBefore=lock;lock=function(){lockBefore();bioBtn.hidden=!bioOn();if(isParent()&&bioOn())bioBtn.onclick()};
 const bioSet=document.createElement('button');bioSet.className='secondary';function bioLabel(){bioSet.hidden=!(window.AndroidApp?.bioAvailable?.()&&data.account&&isParent());bioSet.textContent='👆 Fingerabdruck: '+(data.account&&bioOn()?'an':'aus')}
-bioSet.onclick=()=>{if(bioOn()){localStorage.removeItem('mp-bio');bioLabel()}else if(confirm('Nur auf dem Eltern-Handy einschalten: Jeder auf diesem Handy gespeicherte Finger kann dann entsperren.')){bioWant='enable';AndroidApp.bio()}};
+bioSet.onclick=()=>{if(bioOn()){localStorage.removeItem('mp-bio');bioLabel()}else{$('settings').classList.remove('show');ask('Nur auf dem Eltern-Handy einschalten: Jeder auf diesem Handy gespeicherte Finger kann dann entsperren.',false,()=>{bioWant='enable';AndroidApp.bio()})}};
 $('setBox').appendChild(bioSet);$('gear').addEventListener('click',bioLabel);
 bioBtn.hidden=!(data.account&&bioOn());if($('lock').classList.contains('show')&&!bioBtn.hidden)bioBtn.onclick();
 const pinBtn=document.createElement('button');pinBtn.className='secondary';pinBtn.textContent='🔑 Eltern-PIN ändern';
 function pinLabel(){pinBtn.hidden=!(data.account&&isParent())}
 pinBtn.onclick=()=>{if(!data.account||!isParent())return;$('settings').classList.remove('show');ask('Alten PIN eingeben','pin',old=>{if(old!==data.accounts.parent.pin){alert('Falscher PIN.');return}ask('Neuen PIN eingeben (4 bis 8 Zahlen)','pin',a=>{if(!/^\d{4,8}$/.test(a)){alert('Der PIN braucht 4 bis 8 Zahlen.');return}ask('Neuen PIN nochmal eingeben','pin',b=>{if(a!==b){alert('Die PINs sind nicht gleich.');return}data.accounts.parent.pin=a;sync();persist();alert('PIN geändert.')})})})};
 $('setBox').appendChild(pinBtn);$('gear').addEventListener('click',pinLabel);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#upCard{background:linear-gradient(135deg,#0b1f55,#04122e)!important;border:1px solid #3aa9ff66!important;border-radius:26px!important;padding:18px!important;box-shadow:0 18px 45px #000a,0 0 0 4px #25a0ff22!important;font-size:16px;line-height:1.45}
+#upCard::before{content:'';display:block;width:58px;height:58px;margin:0 auto 10px;border-radius:16px;background:url(icon-192.png) center/cover;box-shadow:0 6px 18px #25a0ff66}
+#upCard b{font-size:19px}#upCard button{border-radius:999px!important;padding:13px 0!important}
+#upCard button:first-child{background:linear-gradient(90deg,#25a0ff,#7b4dff)!important;box-shadow:0 6px 18px #25a0ff77}
+#upCard button:last-child{background:#ffffff1a!important;color:#fff!important}
+#upScreen{background:radial-gradient(circle at 50% 25%,#173a8f,#04122e 70%)!important}
+#upScreen img{border-radius:30px;animation:upFloat 1.6s ease-in-out infinite;box-shadow:0 0 50px #25a0ff88}
+#upScreen progress{-webkit-appearance:none;appearance:none;border:0;border-radius:99px;overflow:hidden;height:16px!important;background:#ffffff1f}
+#upScreen progress::-webkit-progress-bar{background:#ffffff1f}#upScreen progress::-webkit-progress-value{background:linear-gradient(90deg,#25a0ff,#7b4dff,#ff3d77);border-radius:99px}
+@keyframes upFloat{50%{transform:translateY(-10px) scale(1.04)}}
+#mpAlert{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:#04122ecc;padding:26px}
+#mpAlert div{width:100%;max-width:360px;background:#fff;color:#14203d;border-radius:28px;padding:24px;text-align:center;box-shadow:0 20px 60px #0008;animation:mpPop .25s ease}
+#mpAlert img{width:64px;height:64px;border-radius:18px}#mpAlert p{font-size:17px;line-height:1.45;margin:14px 0 18px;white-space:pre-line}
+#mpAlert button{width:100%;border:0;border-radius:999px;padding:14px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#25a0ff,#7b4dff)}
+@keyframes mpPop{from{transform:scale(.85);opacity:0}}
+</style>`);
+window.alert=msg=>{document.getElementById('mpAlert')?.remove();const o=document.createElement('div');o.id='mpAlert';o.innerHTML='<div><img src="icon-192.png" alt=""><p></p><button>OK</button></div>';o.querySelector('p').textContent=msg;o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o)};
 const UURL=()=>localStorage.getItem('mp-url')||'https://raw.githubusercontent.com/thebestl34ny-dev/MyPlaner/main/MyPlaner.html';
 let upBusy=false,upNo=0;
 function topCard(html){document.getElementById('upCard')?.remove();const c=document.createElement('div');c.id='upCard';c.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:98;max-width:460px;margin:auto;padding:14px;border-radius:18px;background:#04122e;color:#fff;box-shadow:0 10px 30px #0007;border:2px solid #25a0ff;text-align:center;transform:translateY(-140%);transition:transform .45s ease';c.innerHTML=html;document.body.appendChild(c);c.getBoundingClientRect();c.style.transform='translateY(0)';c.close=()=>{c.style.transform='translateY(-140%)';setTimeout(()=>c.remove(),500)};return c}
@@ -418,18 +436,19 @@ document.open();document.write('<!doctype html><meta name="viewport" content="wi
 const f=document.querySelector('iframe');window.__perm=x=>f.contentWindow.__perm&&f.contentWindow.__perm(x);f.srcdoc=h.replace('<script>','<script>window.MPV='+v+'<\/script><script>')}
 async function install(h,v){const o=document.createElement('div');o.id='upScreen';o.style.cssText='position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04122e;color:#fff;font-size:20px;text-align:center';o.innerHTML='<img src="icon-192.png" width="120" alt=""><p>Update im Gange …</p><progress max="100" value="0" style="width:70%;height:18px"></progress><p id="upPct" style="font-size:34px;font-weight:700;margin:8px">0 %</p><p id="upInfo" style="font-size:15px;opacity:.8">Lädt …</p>';document.body.appendChild(o);
 const total=new Blob([h]).size,t0=Date.now(),show=got=>{const p=Math.min(100,Math.round(got/total*100)),left=got?Math.ceil((Date.now()-t0)/got*(total-got)/1000):0;o.querySelector('progress').value=p;o.querySelector('#upPct').textContent=p+' %';o.querySelector('#upInfo').textContent=Math.min(Math.round(got/1024),Math.round(total/1024))+' von '+Math.round(total/1024)+' KB'+(p<100?(left?' · noch ca. '+left+' Sek.':''):' · Wird installiert …')};
-try{const r=await fetch(UURL()+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;show(got)}const fresh=await new Blob(parts).text();if(+(fresh.match(/name="mp-version" content="(\d+)"/)||[])[1]===v)h=fresh}catch(e){}
+try{const r=await getNew(true);if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;show(got)}const fresh=await new Blob(parts).text();if(+(fresh.match(/name="mp-version" content="(\d+)"/)||[])[1]===v)h=fresh}catch(e){}
 show(total);
 try{localStorage.setItem('mp-app',h)}catch(e){o.remove();alert('Nicht genug Speicher für das Update.');return}
 setTimeout(()=>{location.reload();setTimeout(()=>swapApp(h,v),2500)},1500)}
-async function update(say){if(upBusy)return;upBusy=true;try{const r=await fetch(UURL()+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const h=await r.text(),v=+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!v)throw 0;
+async function getNew(quick){if(quick&&!localStorage.getItem('mp-url')){try{const r=await fetch('https://api.github.com/repos/thebestl34ny-dev/MyPlaner/contents/MyPlaner.html?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)return r}catch(e){}}return fetch(UURL()+'?t='+Date.now(),{cache:'no-store'})}
+async function update(say,quick){if(upBusy)return;upBusy=true;try{const r=await getNew(quick||say);if(!r.ok)throw 0;const h=await r.text(),v=+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!v)throw 0;
 if(v<=window.MPV){if(say)alert('Alles aktuell.')}else if(say||v!==upNo){if(!document.querySelector('#upCard button')){const c=topCard('<b>🔄 Neues Update verfügbar</b><div style="margin:6px 0 10px">Jetzt installieren?</div><div style="display:flex;gap:10px"><button style="'+upBtn+'background:#25a0ff;color:#fff">Ja</button><button style="'+upBtn+'background:#c3cbe0;color:#04122e">Nein</button></div>');const[j,n]=c.querySelectorAll('button');j.onclick=()=>{c.remove();install(h,v)};n.onclick=()=>{upNo=v;c.close()}}}}
 catch(e){if(say)alert('Update-Adresse nicht erreichbar oder falsche Datei.')}finally{upBusy=false}}
 setInterval(()=>{if(!document.hidden)update()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){upNo=0;update()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){upNo=0;update(false,true)}});
 if(localStorage.getItem('mp-app')&&localStorage.getItem('mp-seen')!==String(window.MPV)){const c=topCard('<b>✅ Update installiert!</b><div>Version '+window.MPV+'</div><div style="font-size:14px;margin-top:6px">👆 Fingerabdruck: ⚙️ am Eltern-Handy einschalten<br>💬 Nachrichten auch bei geschlossener App</div><small>Antippen zum Schließen</small>');c.onclick=c.close}
 localStorage.setItem('mp-seen',String(window.MPV));
-const ub=document.createElement('button');ub.className='secondary';ub.textContent='🔄 Update-Adresse';ub.onclick=()=>{if(!canEdit())return;ask('Update-Adresse (https://…)','text',u=>{if(!u.startsWith('https://')){alert('Die Adresse muss mit https:// beginnen.');return}localStorage.setItem('mp-url',u);update(true)});$('askInput').value=localStorage.getItem('mp-url')||''};$('setBox').appendChild(ub);update();
+const ub=document.createElement('button');ub.className='secondary';ub.textContent='🔄 Update-Adresse';ub.onclick=()=>{if(!canEdit())return;ask('Update-Adresse (https://…)','text',u=>{if(!u.startsWith('https://')){alert('Die Adresse muss mit https:// beginnen.');return}localStorage.setItem('mp-url',u);update(true)});$('askInput').value=localStorage.getItem('mp-url')||''};$('setBox').appendChild(ub);update(false,true);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
