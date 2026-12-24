@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="47">
-<script>(function(){if(window.MPV)return;window.MPV=47;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>47)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="48">
+<script>(function(){if(window.MPV)return;window.MPV=48;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>48)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -513,5 +513,29 @@ w.onclick=()=>spin([data.accounts?.parent?.name||'Eltern',data.accounts?.child?.
 g.onclick=()=>spin(['⚽ Fußball','🃏 Karten','🧩 Puzzle','🙈 Verstecken','🎨 Malen','🧱 Bauen','🐶 Gassi-Runde','🎲 Brettspiel']);
 x.onclick=()=>o.remove();document.body.appendChild(o)};
 document.body.appendChild(b)})();
+</script>
+<script>
+(()=>{
+let css='';
+[['gamer','🎮 Gamer','#0b0b14','#161628','#00ff9d','#7b2ff7'],['neon','⚡ Neon','#05010f','#14082b','#ff2bd6','#00c8ff'],['lava','🌋 Lava','#160503','#2a0d08','#ffb000','#e0210b'],['matrix','💻 Hacker','#000700','#06180a','#39ff14','#0b7a1e'],['gold','👑 Gold','#0f0c05','#221b0a','#ffd700','#a67c00'],['ice','❄️ Eis','#04121f','#0b2438','#8be9ff','#2b6fd6']].forEach(([n,label,bg,card,a,b])=>{
+THEMES.push([n,label]);const p='body.'+n;
+css+=`${p}{--ink:#f4f6ff;--muted:#b8bfd8;--blue:${a};background:radial-gradient(circle at 20% 0,${b}66,transparent 60%),${bg};background-attachment:fixed;color:var(--ink)}
+${p} .card,${p} .dialog,${p} .tabs{background:${card};color:var(--ink);border:2px solid ${a};box-shadow:0 0 14px ${a}66}
+${p} h2,${p} h3{color:${a}}${p} label,${p} .note,${p} .legend,${p} .sub{color:var(--muted)}
+${p} .day,${p} .walk:not(.today),${p} .msg,${p} .archive-item,${p} td:first-child,${p} input,${p} .secondary{background:${bg};color:var(--ink);border-color:${a}}
+${p} .day.ok{background:#127a52}
+${p} .primary,${p} .tab.active{background:linear-gradient(135deg,${a},${b});color:#fff;text-shadow:0 1px 3px #000}`});
+css+=`body[data-shape=eckig] :is(.card,.dialog,.tabs,.tab,.msg,.day,.walk,button,input){border-radius:0!important}
+body[data-shape=rund] :is(.card,.dialog){border-radius:40px!important}body[data-shape=rund] :is(.tabs,.tab,.msg,.day,.walk,button,input){border-radius:999px!important}
+body[data-shape=dreieck] :is(button.primary,button.secondary,.tab){border-radius:0!important;padding-left:22px!important;padding-right:22px!important;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+body[data-shape=dreieck] :is(.card,.dialog){border-radius:0!important;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px)}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const shapes=[['','Normal'],['rund','⚪ Rund'],['eckig','⬛ Eckig'],['dreieck','🔺 Spitz']];
+let i=0;try{i=Math.max(0,shapes.findIndex(x=>x[0]===(localStorage.getItem('mp-shape')||'')))}catch(e){}
+const btn=document.createElement('button');btn.className='secondary';
+const show=()=>{document.body.dataset.shape=shapes[i][0];btn.textContent='Form: '+shapes[i][1]};
+btn.onclick=()=>{i=(i+1)%shapes.length;try{localStorage.setItem('mp-shape',shapes[i][0])}catch(e){}show()};
+$('setBox').appendChild(btn);show();skin();
+})();
 </script>
 </body></html>
