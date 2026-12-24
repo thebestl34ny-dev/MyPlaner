@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="44">
-<script>(function(){if(window.MPV)return;window.MPV=44;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>44)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="46">
+<script>(function(){if(window.MPV)return;window.MPV=46;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>46)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -235,7 +235,7 @@ $('create').onclick=async()=>{let name=$('myName').value.trim(),pin=$('pin').val
 switchRole=function(){let next=isParent()?'child':'parent';unlocked=false;if(!data.accounts[next]){openSetup(next);return}data.current=next;sync();persist();applyRole()};
 $('switch').onclick=()=>{if(isParent()||!data.accounts.parent)switchRole();else{pinSwitch=true;$('pinTry').value='';$('pinModal').classList.add('show')}};
 $('delAccount').onclick=()=>{let done=pin=>{if(data.accounts.parent&&pin!==data.accounts.parent.pin){alert('Falscher PIN.');return}delete data.accounts[data.current];if(data.accounts.child){delete data.accounts.child.invite;delete data.accounts.child.linked}data.messages=[];delete data.current;unlocked=false;persist();openSetup()};data.accounts.parent?ask('Eltern-PIN zum Löschen eingeben','pin',done):ask('Konto wirklich löschen?',false,done)};
-function send(text,img){let m={from:data.account.name,text,img,time:Date.now()};(data.messages=data.messages||[]).unshift(m);data.messages.length=Math.min(data.messages.length,30);for(;;){try{persist();break}catch(e){let old=[...data.messages].reverse().find(x=>x.img&&x!==m);if(!old){data.messages.shift();alert('Das Foto passt nicht mehr in den Speicher.');persist();return}delete old.img}}renderMessages();sound('msg');notify(`${m.from}: ${text||'📷 Foto'}`,'💬 Nachricht')}
+function send(text,img){let m={from:data.account.name,text,img,time:Date.now()};(data.messages=data.messages||[]).unshift(m);data.messages.length=Math.min(data.messages.length,30);for(;;){try{persist();break}catch(e){let old=[...data.messages].reverse().find(x=>x.img&&x!==m);if(!old){data.messages.shift();alert('Das Foto passt nicht mehr in den Speicher.');persist();return}delete old.img}}renderMessages();sound('msg');notify(`${m.from}: ${text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}
 renderMessages=function(){if(!data.account)return;let c=data.accounts.child,linked=!!c?.linked,parent=isParent(),root=$('messages');root.innerHTML='';
  $('invite').hidden=!parent||linked;$('invitation').hidden=parent||!c?.invite||linked;$('inviteText').textContent=c?.invite?`${c.invite} lädt dich ein.`:'';
  $('write').hidden=$('photo').hidden=!linked;$('write').textContent=parent?`Nachricht an ${c?.name} senden`:`Nachricht an ${data.accounts.parent?.name} senden`;
@@ -389,7 +389,7 @@ async function pull(){let c=cl();if(busy||document.hidden||!c?.code)return;busy=
  let q={from:[{collectionId:'msgs'}],orderBy:[{field:{fieldPath:'at'},direction:c.last?'ASCENDING':'DESCENDING'}],limit:20};
  if(c.last)q.where={fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{timestampValue:c.last}}};
  let res=(await api(c,'/families/'+c.code+':runQuery','POST',{structuredQuery:q})).filter(x=>x.document);if(!c.last)res.reverse();if(!res.length)return;
- res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','pic','del','done','prof'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if(f.uid.stringValue!==c.uid&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||'📷 Foto'}`,'💬 Nachricht')}});
+ res.forEach(x=>{let f=x.document.fields,m={};for(let k of ['from','role','text','img','aud','pic','del','done','prof'])m[k]=f[k]?.stringValue||'';m.id=x.document.name.split('/').pop();c.last=f.at.timestampValue;if(m.prof){if(f.uid.stringValue!==c.uid){(c.profs=c.profs||{})[f.uid.stringValue]={name:m.from,role:m.role,pic:m.pic}}return}if(m.del){c.msgs=c.msgs.filter(y=>y.id!==m.del);return}if(m.done){let t=(data.tasks||[]).find(t=>String(t.id)===m.done);if(t&&!t.done){t.done=true;persist();renderTasks();window.AndroidApp?.notified?.(m.id)||notify('Aufgabe erledigt: '+t.text)}return}c.msgs.push(m);if(f.uid.stringValue!==c.uid&&!window.AndroidApp?.notified?.(m.id)){sound('msg');notify(`${m.from}: ${m.text||(m.aud?'🎤 Sprachnachricht':'📷 Foto')}`,'💬 Nachricht')}});
  c.msgs=c.msgs.slice(-100);try{persist()}catch(e){c.msgs.forEach(m=>{m.img='';m.pic=''});persist()}renderMessages()
  }catch(e){console.log(e)}finally{busy=false}}
 send=async function(text,img){let c=cl(),me=data.accounts[data.current];if(!c?.paired)return;let fields={uid:S(c.uid),from:S(me.name),role:S(data.current),text:S(text||''),img:S(img||''),pic:S(me.pic||'')};
@@ -470,5 +470,30 @@ if(localStorage.getItem('mp-app')&&localStorage.getItem('mp-seen')!==String(wind
 localStorage.setItem('mp-seen',String(window.MPV));
 const ub=document.createElement('button');ub.className='secondary';ub.textContent='🔄 Update-Adresse';ub.onclick=()=>{if(!canEdit())return;ask('Update-Adresse (https://…)','text',u=>{if(!u.startsWith('https://')){alert('Die Adresse muss mit https:// beginnen.');return}localStorage.setItem('mp-url',u);update(true)});$('askInput').value=localStorage.getItem('mp-url')||''};$('setBox').appendChild(ub);update(false,true);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+<script>
+(()=>{
+const before=renderMessages;renderMessages=function(){before();const c=cl();if(!c?.paired)return;const list=[...c.msgs].reverse();document.querySelectorAll('#messages .msg').forEach((el,i)=>{const a=list[i]?.aud;if(!a||!a.startsWith('data:audio/'))return;const p=document.createElement('audio');p.controls=true;p.src=a;p.style.cssText='display:block;width:100%;margin-top:6px';el.appendChild(p)})};
+renderMessages();
+const btn=(t,fn)=>{const b=document.createElement('button');b.className='primary';b.textContent=t;b.onclick=fn;$('photo').parentNode.appendChild(b);return b};
+if(window.AndroidApp){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*';inp.hidden=true;document.body.appendChild(inp);
+btn('🎤 Sprachmemo senden',()=>{if(!cl()?.paired){alert('Erst die Handys verbinden.');return}picking=true;inp.value='';inp.click()});
+inp.onchange=()=>{picking=false;const f=inp.files[0];if(!f)return;if(f.size>500000){alert('Die Aufnahme ist zu groß. Bitte kürzer aufnehmen.');return}const fr=new FileReader();fr.onload=()=>post_({aud:'data:'+(f.type.startsWith('audio/')?f.type:'audio/mp4')+';base64,'+fr.result.split(',')[1],pic:data.accounts[data.current].pic||''});fr.readAsDataURL(f)};return}
+btn('📸 Kamera',()=>{if(!cl()?.paired){alert('Erst die Handys verbinden.');return}const f=$('file');f.setAttribute('capture','environment');picking=true;f.value='';f.click()});
+$('photo').addEventListener('click',()=>$('file').removeAttribute('capture'),true);
+let rec=null,busy=false;
+const mic=btn('🎤 Sprachnachricht',async()=>{
+if(rec){rec.stop();return}
+if(busy)return;
+if(!cl()?.paired){alert('Erst die Handys verbinden.');return}
+busy=true;
+try{const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],r=new MediaRecorder(stream,{audioBitsPerSecond:24000});
+r.ondataavailable=e=>parts.push(e.data);
+const stop=setTimeout(()=>r.state==='recording'&&r.stop(),60000);
+r.onstop=()=>{clearTimeout(stop);rec=null;mic.textContent='🎤 Sprachnachricht';stream.getTracks().forEach(t=>t.stop());const fr=new FileReader();fr.onload=()=>{if(fr.result.length>700000){alert('Die Aufnahme ist zu lang.');return}post_({aud:fr.result,pic:data.accounts[data.current].pic||''})};fr.readAsDataURL(new Blob(parts,{type:r.mimeType}))};
+r.start();rec=r;mic.textContent='⏹️ Stopp und senden'}
+catch(e){alert('Mikrofon geht nicht. Bitte im Browser erlauben.')}
+finally{busy=false}});
+})();
 </script>
 </body></html>
