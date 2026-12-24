@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="48">
-<script>(function(){if(window.MPV)return;window.MPV=48;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>48)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="49">
+<script>(function(){if(window.MPV)return;window.MPV=49;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>49)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -476,7 +476,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
 const before=renderMessages;renderMessages=function(){before();const c=cl();if(!c?.paired)return;const list=[...c.msgs].reverse();document.querySelectorAll('#messages .msg').forEach((el,i)=>{const a=list[i]?.aud;if(!a||!a.startsWith('data:audio/'))return;const p=document.createElement('audio');p.controls=true;p.src=a;p.style.cssText='display:block;width:100%;margin-top:6px';el.appendChild(p)})};
 renderMessages();
 const btn=(t,fn)=>{const b=document.createElement('button');b.className='primary';b.textContent=t;b.onclick=fn;$('photo').parentNode.appendChild(b);return b};
-if(window.AndroidApp){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*';inp.hidden=true;document.body.appendChild(inp);
+if(window.AndroidApp&&!AndroidApp.v2){const inp=document.createElement('input');inp.type='file';inp.accept='audio/*';inp.hidden=true;document.body.appendChild(inp);
 btn('🎤 Sprachmemo senden',()=>{if(!cl()?.paired){alert('Erst die Handys verbinden.');return}picking=true;inp.value='';inp.click()});
 inp.onchange=()=>{picking=false;const f=inp.files[0];if(!f)return;if(f.size>500000){alert('Die Aufnahme ist zu groß. Bitte kürzer aufnehmen.');return}const fr=new FileReader();fr.onload=()=>post_({aud:'data:'+(f.type.startsWith('audio/')?f.type:'audio/mp4')+';base64,'+fr.result.split(',')[1],pic:data.accounts[data.current].pic||''});fr.readAsDataURL(f)};return}
 btn('📸 Kamera',()=>{if(!cl()?.paired){alert('Erst die Handys verbinden.');return}const f=$('file');f.setAttribute('capture','environment');picking=true;f.value='';f.click()});
@@ -498,6 +498,7 @@ finally{busy=false}});
 </script>
 <script>
 $('srcFiles').style.display='none';
+if(!window.AndroidApp||AndroidApp.v2){const k=$('srcGal').cloneNode();k.id='srcCam';k.textContent='📸 Kamera';$('srcGal').after(k);$('srcGal').addEventListener('click',()=>{$('file').removeAttribute('capture');$('picFile').removeAttribute('capture')},true);k.onclick=()=>{$('srcModal').classList.remove('show');src.accept='image/*';src.setAttribute('capture','environment');picking=true;src.value='';src.click()}}
 note=function(){if(!vol('music'))return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
 const mel=[523,659,784,659,880,784,659,0,587,698,880,698,784,659,523,0],bass=[131,175,147,196],i=step++%32,t=audio.currentTime;
 const tone=(f,type,len,v)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(Math.max(.0002,v*vol('music')),t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+len+.05)};
