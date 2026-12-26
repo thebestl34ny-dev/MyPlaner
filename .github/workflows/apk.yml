@@ -7,6 +7,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,10 +19,17 @@ jobs:
           unzip -o android.zip -d build-app
           cd build-app
           sed -i "s#mavenCentral()#maven{url='https://maven-central.storage-download.googleapis.com/maven2/'};mavenCentral()#g" settings.gradle
+          export VC=$((1000 + GITHUB_RUN_NUMBER))
           gradle :app:assembleRelease
+          mkdir -p ../release
+          cp app/build/outputs/apk/release/*.apk ../release/MyPlaner.apk
+          echo $VC > ../release/version.txt
         env:
           KEY_PASS: ${{ secrets.KEY_PASS }}
       - uses: actions/upload-artifact@v4
         with:
           name: MyPlaner-APK
           path: build-app/app/build/outputs/apk/release/*.apk
+      - run: gh release create "v$(cat release/version.txt)" release/MyPlaner.apk release/version.txt --latest --title "MyPlaner $(cat release/version.txt)" --notes "Automatisch gebaut"
+        env:
+          GH_TOKEN: ${{ github.token }}
