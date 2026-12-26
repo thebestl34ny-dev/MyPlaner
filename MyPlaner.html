@@ -2,8 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="mp-version" content="70">
-<script>(function(){if(window.MPV)return;window.MPV=70;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>70)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
+<meta name="mp-version" content="71">
+<script>(function(){if(window.MPV)return;window.MPV=71;try{var h=localStorage.getItem('mp-app'),v=h&&+(h.match(/name="mp-version" content="(\d+)"/)||[])[1];if(!h)return;if(!(v>71)||localStorage.getItem('mp-try')){localStorage.removeItem('mp-app');localStorage.removeItem('mp-try');return}localStorage.setItem('mp-try','1');window.MPV=v;document.write('<plaintext style="display:none">');addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.open();document.write(h);document.close()},0)})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff3d77">
 <meta name="description" content="Dein persönlicher Verhaltensplan und Medienzeit-Planer.">
@@ -577,6 +577,7 @@ castle:['🏰 Schloss',3000,'house',()=>R_(14,120,52,64,'#c9ccd8',0,ST('#777c94'
 const COLORS=['#7ee0c3','#6fc6ff','#a99bff','#ff9ecb','#ffb36b','#ff7b7b','#5fd1d9','#8c7bff','#ffcf3f','#ff6fd0'];
 const NEED=[2,10,25,50,80,120,170,230,300,420], MAXLV=NEED.length;
 const FOOD=[['🍎 Apfel',100,2],['🍕 Pizza',250,6],['🍔 Burger',400,11],['🎂 Torte',800,25]];
+const CODES={newapp:10000,maddi:5000,lenny:2500};
 const has=p=>Object.keys(F()).filter(k=>k.startsWith(p)).length;
 const xp=()=>P('fed',0)+(who()==='kid'&&has('e:')>=5?2:0);
 const level=()=>NEED.filter(n=>xp()>=n).length;
@@ -620,6 +621,8 @@ function renderPet(){if(pSec.hidden||!data.current)return;starScan();
  E(c,'button','✏️ Name geben',()=>asks('Wie heißt dein Tier?',v=>PS('pet',v)));
  const fc=E(pSec,'div');fc.className='card';E(fc,'h2','🍔 Essen kaufen');const fg=E(fc,'div');fg.className='shopgrid';
  FOOD.forEach(([label,price,pts])=>{const b=E(fg,'button',`${label}\n⭐ ${price} · +${pts}`,()=>{if(stars()<price){alert('Dafür fehlen dir noch '+(price-stars())+' Sterne.');return}const before=level();PS('spent',P('spent',0)+price);PS('fed',P('fed',0)+pts);sound('ok');if(level()>before){party();party();sound('win');alert('🎉 Level '+level()+'! Du bekommst 1000 Sterne.')}})});
+ const cc=E(pSec,'div');cc.className='card';E(cc,'h2','🎁 Code einlösen');
+ E(cc,'button','⌨️ Code eingeben',()=>asks('Dein Code',v=>{const code=v.trim().toLowerCase();if(!Object.hasOwn(CODES,code)){alert('Diesen Code gibt es nicht.');return}const k=pk('g:code:'+code);if(F()[k]){alert('Diesen Code hast du schon eingelöst.');return}famSet(k,CODES[code]);sound('win');party();alert('🎉 '+CODES[code].toLocaleString('de-DE')+' Sterne für dich!')}));
  const shop=E(pSec,'div');shop.className='card';E(shop,'h2','🛍️ Shop');const tabs=E(shop,'div');tabs.className='shoptabs';
  SLOTS.forEach(([s,label])=>{E(tabs,'button',label,()=>{shopTab=s;renderPet()},s===shopTab?'primary':'secondary')});
  const g=E(shop,'div');g.className='shopgrid';

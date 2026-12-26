@@ -1,5 +1,9 @@
 name: APK bauen
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [android.zip, .github/workflows/apk.yml]
 jobs:
   apk:
     runs-on: ubuntu-latest
